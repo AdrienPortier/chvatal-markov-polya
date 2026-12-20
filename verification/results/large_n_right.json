@@ -1,0 +1,18 @@
+{
+  "certificate": "large_n_right",
+  "paper": "Section 6, Proposition 'Certificates', right inequality (hypergeometric case, n >= 201, all theta >= 1)",
+  "valid": true,
+  "checked": {
+    "degrees": [
+      48,
+      124,
+      47
+    ],
+    "terms": 137812,
+    "bernstein_coefficients": 294000,
+    "nonpositive": 0,
+    "min_coefficient": "5.29691e+08"
+  },
+  "sha256": "ee99effe933e71d331f8d2a6dfc45ef8a50060d5b01971e43162b867c285713f",
+  "seconds": 107
+}

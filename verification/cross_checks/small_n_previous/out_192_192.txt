@@ -1,0 +1,2 @@
+n=192 cumulative=66 fails=0 t=518s
+DONE 192 192 checked 66 fails []

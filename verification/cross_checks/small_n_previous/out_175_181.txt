@@ -1,0 +1,6 @@
+n=175 cumulative=60 fails=0 t=430s
+n=176 cumulative=122 fails=0 t=868s
+n=177 cumulative=182 fails=0 t=1298s
+n=178 cumulative=244 fails=0 t=1761s
+n=179 cumulative=306 fails=0 t=2209s
+n=180 cumulative=368 fails=0 t=2632s

@@ -1,0 +1,7 @@
+n= 10 checked 30 fails 0 t=0
+n= 20 checked 110 fails 0 t=0
+n= 30 checked 224 fails 0 t=0
+n= 40 checked 370 fails 0 t=1
+n= 50 checked 550 fails 0 t=2
+n= 60 checked 764 fails 0 t=5
+DONE 3 60 checked 764 fails []

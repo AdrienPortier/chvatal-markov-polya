@@ -1,0 +1,1368 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage[section]{placeins}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{framed}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\definecolor{hand}{HTML}{CFE8CF}
+\definecolor{comp}{HTML}{F9D5A7}
+\definecolor{lit}{HTML}{D9D9D9}
+\definecolor{mainfree}{HTML}{EAF6EA}
+\definecolor{maincomp}{HTML}{FFF1E0}
+\definecolor{special}{HTML}{2E7D32}
+\usepackage{hyperref}
+\hypersetup{
+  pdfauthor={Adrien Portier},
+  pdftitle={Chvatal's Problem for the Markov-Polya Distribution: Hypergeometric and Beta-Binomial Cases}
+}
+
+\geometry{margin=2.5cm}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% P for probability, E for expectation.
+\newcommand{\PP}{P}
+\newcommand{\EE}{E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Hyp}{\mathcal{H}}
+\newcommand{\Bin}{\mathrm{Bin}}
+
+\title{Chv\'atal's Problem for the Markov--P\'olya Distribution:\\
+Hypergeometric and Beta-Binomial Cases}
+\author{Adrien Portier\thanks{Email: \href{mailto:portier.adrien@outlook.com}{portier.adrien@outlook.com}.}}
+\date{December 2026}
+
+\setlength{\emergencystretch}{2em}
+
+% A vertical rule along the left of the main theorems.
+\newenvironment{mainresult}
+  {\def\FrameCommand{{\color{black!60}\vrule width 1.2pt}\hspace{9pt}}%
+   \MakeFramed{\advance\hsize-\width\FrameRestore}}
+  {\endMakeFramed}
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The Markov--P\'olya distribution $\mathrm{MP}(N,K,n,c)$ counts the marked balls in $n$ draws from an urn of $N$ balls, $K$ of them marked, when each drawn ball is returned together with $c$ balls of its kind; it is hypergeometric for $c=-1$, binomial for $c=0$ and beta-binomial for $c>0$, with mean $m=nK/N$. We study which admissible integer mean $m$ minimizes $\PP(X\le\EE[X])$. Set $\rho=nc/N$ and $m_\rho=n(2+\rho)/3$. For every branch, $m\mapsto\PP(X_m\le m)$ is strictly unimodal. For $\rho<1$ and $n\ge3$ (assuming $2n\le N$ when $c=-1$, without loss of generality by symmetry), every minimizer lies within one admissible step of $m_\rho$, and $m_\rho$ is the unique minimizer whenever it is admissible. For $c=0$ the unique minimizer is $\lfloor 2n/3+\frac12\rfloor$ (Janson; Barabesi, Pratelli, and Rigo; Sun); for $c=-1$ with $N=2n$ it is determined explicitly; and for beta-binomial laws with $\rho\ge1$ it is uniquely $n-1$ ($n\ge2$).
+The proofs combine a cell identity for consecutive differences, an analytic proof of unimodality for all parameters, and exact computer certificates for the localization. Working in the reciprocal sample size $1/n$ (or $1/k, 1/(n-1-k)$) on compact domains containing the limit $n\to\infty$ reduces all sample sizes to finitely many inequalities, available in plain-text format together with independent checkers.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Chv\'atal's problem, hypergeometric distribution, beta-binomial distribution, Markov--P\'olya distribution, probability of not exceeding the mean, unimodality, computer-assisted proof.
+
+\noindent\textbf{MSC 2020.} 60E15; 60C05; 62E15; 68V05.
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Chv\'atal's problem}\label{subsec:binomial}
+
+For $m \in \{0,1,\dots,n\}$ let $Y_m \sim \Bin(n,m/n)$, so that $\EE[Y_m] = m$. Chv\'atal asked (see~\cite{Janson2021}) which integer mean $m$ minimizes $\PP(Y_m \le \EE[Y_m])$ for fixed $n$.
+
+\begin{theorem}[Janson~\cite{Janson2021}; Barabesi, Pratelli, and Rigo~\cite{BPR2023}; Sun~\cite{Sun2021}]\label{thm:binomial-known}
+Let $n \ge 2$ and let $m^\star(n) = \lfloor 2n/3 + 1/2 \rfloor$ be the integer nearest to $2n/3$. The sequence $m \mapsto \PP(Y_m \le m)$ is strictly decreasing on $\{0,\dots,m^\star(n)\}$ and strictly increasing on $\{m^\star(n),\dots,n\}$. In particular,
+\begin{equation}\label{eq:chvatal-binom}
+\min_{0 \le m \le n} \PP\big(Y_m \le \EE[Y_m]\big) \ \text{is attained only at}\ m = m^\star(n).
+\end{equation}
+\end{theorem}
+
+Janson~\cite{Janson2021} proved~\eqref{eq:chvatal-binom} for all sufficiently large $n$ by means of Esseen's Edgeworth expansion for lattice distributions. Barabesi, Pratelli, and Rigo~\cite{BPR2023} proved it for all $n \ge 2$ by reducing the comparison of consecutive terms to an integral inequality, and Sun~\cite{Sun2021} independently proved the strict unimodality for all $n \ge 2$.
+
+\subsection{Motivation}\label{subsec:motivation}
+
+Lower bounds on $\PP(X\ge\EE[X])$ or $\PP(X>\EE[X])$ for binomial counts enter several areas. In learning theory, the bound $\PP(X\ge\EE[X])>\frac14$ appears in relative deviation and generalization bounds for unbounded losses, which motivated the proofs of Greenberg and Mohri~\cite{GM2014} and of Pelekis and Ramon~\cite{PR2016}; Doerr~\cite{Doerr2018} gives an elementary proof and discusses applications to randomized and evolutionary algorithms. For sampling without replacement, $\PP(X\ge\EE[X])$ appears as an extreme case in the Manickam--Mikl\'os--Singhi conjecture on nonnegative sums, motivating the lower bounds of Ai and Pelekis~\cite{AP2026} (see also~\cite{AKKP2026}).
+
+Chv\'atal's problem asks for the extremal parameter rather than a constant bound. When the mean $m=\EE[X_m]$ is restricted to admissible integers, identifying the minimizer of $m\mapsto\PP(X_m\le m)$ reduces the sharp value of
+\[
+\min_{m}\PP\big(X_m\le\EE[X_m]\big)
+=1-\max_{m}\PP\big(X_m>\EE[X_m]\big)
+\]
+to evaluating one or two explicit terms. This paper extends that reduction from independent draws ($c=0$) to draws without replacement ($c=-1$) and to the beta-binomial law ($c>0$).
+
+\subsection{The Markov--P\'olya family}\label{subsec:mp}
+
+The binomial, hypergeometric, and beta-binomial distributions form the Markov--P\'olya (or P\'olya--Eggenberger) family~\cite{JKK2005}. Consider an urn containing $N\ge1$ balls, of which $K\in\{0,\dots,N\}$ are marked. A ball is drawn uniformly $n\ge1$ times and returned after each draw together with $c$ further balls of the same kind (so $c=-1$ means sampling without replacement). The number $X$ of marked balls drawn has law $\mathrm{MP}(N,K,n,c)$,
+\[
+\PP(X = x) = \binom{n}{x}\frac{K^{(x,c)}\,(N-K)^{(n-x,c)}}{N^{(n,c)}},
+\qquad y^{(r,c)} := y(y+c)\cdots\big(y+(r-1)c\big),
+\]
+with mean $\EE[X] = nK/N$. The three branches are:
+\begin{itemize}
+\item $c=0$ (with replacement): $X\sim\Bin(n,K/N)$, settled by Theorem~\ref{thm:binomial-known};
+\item $c=-1$ (without replacement): $X\sim\Hyp(N,K,n)$, the hypergeometric law;
+\item $c>0$ (P\'olya urn): $X\sim\mathrm{BB}(n; K/c, (N-K)/c)$, the beta-binomial law.
+\end{itemize}
+Chv\'atal's problem extends to the whole family: for fixed $(N,n,c)$, minimize $\PP(X \le \EE[X])$ over the values of $K$ for which the mean $m = nK/N$ is an integer. This paper treats the two branches $c=-1$ and $c>0$ (see the remark after Corollary~\ref{cor:hyp} for other negative values of $c$).
+
+We parametrize the problem by the mean. The parameter
+\[
+\rho := \frac{nc}{N}
+\]
+compares the number $nc$ of balls added over the whole sample with the size of the urn: $\rho = -n/N$ for $c = -1$, $\rho = 0$ for $c = 0$, $\rho > 0$ for $c > 0$. For $c = -1$ the exchange of sampled and non-sampled items preserves the problem (Proposition~\ref{prop:symmetry}), so we may assume $2n \le N$, i.e.\ $\rho \in [-\frac12, 0)$. The \emph{admissible means} are the integers $m = nK/N$ with $K \in \{0,\dots,N\}$; for $c = -1$ these are the multiples of $a := n/\gcd(N,n)$, and for $c \ge 0$ we let $K\in[0,N]$ be real, so that every $m \in \{0,\dots,n\}$ is admissible. For $c>0$ this is the natural parametrization of the beta-binomial law: $\mathrm{MP}(N,K,n,c) = \mathrm{BB}(n; m/\rho, (n-m)/\rho)$ is defined for every real $K$, and the problem is to minimize over the integer means $m$ of $\mathrm{BB}(n;m/\rho,(n-m)/\rho)$. If one insists on an integer number $K$ of marked balls, the admissible means are the multiples of $a$ for every $c$; Remark~\ref{rem:integer-K} gives the answer in that case. Let $X_m$ denote the variable with mean $m$, and call the distance between consecutive admissible means the \emph{step}: $a$ for $c = -1$ and $1$ for $c \ge 0$.
+
+In all three cases the minimizer is expected near
+\[
+m_\rho := \frac{n(2+\rho)}{3},
+\]
+which equals $2n/3$ for the binomial law, $n(2N-n)/(3N)$, i.e.\ $K = (2N-n)/3$, for sampling without replacement, and approaches $n$ as $\rho \to 1$. It is the minimizer of the leading term of an Edgeworth expansion (Section~\ref{subsec:heuristic}); this heuristic is not used in the proofs.
+
+\subsection{Main result}\label{subsec:main}
+
+\begin{mainresult}
+\begin{theorem}[Chv\'atal's problem in the Markov--P\'olya family]\label{thm:main}
+Let $c = -1$ with $1 \le n$ and $2n \le N$, or $c \ge 0$ and $n \ge 1$. Set $\rho = nc/N$, $m_\rho = n(2+\rho)/3$, and let $h := a = n/\gcd(N,n)$ if $c=-1$ and $h := 1$ if $c \ge 0$ be the step between consecutive admissible means.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Unimodality.} As $m$ ranges over the admissible means in increasing order, $\PP(X_m \le m)$ strictly decreases and then strictly increases; there are at most two minimizers, and two minimizers are consecutive admissible means.
+\item[\textup{(ii)}] \emph{Localization for $\rho < 1$.} If $n \ge 3$ and $\rho < 1$, every minimizer $m^\star$ satisfies $|m^\star - m_\rho| < h$. If $m_\rho$ is admissible, it is the unique minimizer.
+\item[\textup{(iii)}] \emph{Exact minimizers in closed regimes.}
+\begin{itemize}
+\item \emph{Binomial law ($c=0$, $n\ge2$):} the unique minimizer is $m^\star = \lfloor 2n/3 + \frac12\rfloor$ (Theorem~\ref{thm:binomial-known}).
+\item \emph{Hypergeometric symmetric case ($c=-1$, $N=2n$, $n\ge2$):} if $n$ is even, the unique minimizer is $m^\star = n/2$; if $n$ is odd, the minimizers are $(n-1)/2$ and $(n+1)/2$, with equality.
+\item \emph{Beta-binomial law with $\rho \ge 1$ ($c>0$, $n\ge2$):} $\PP(X_m \le m)$ strictly decreases on $\{0,\dots,n-1\}$, and $m^\star = n-1$ is the unique minimizer.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+\end{mainresult}
+
+\paragraph{Scope of Theorem~\ref{thm:main}.}
+Theorem~\ref{thm:main} establishes strict unimodality in every branch and localizes every minimizer in $(m_\rho - h, m_\rho + h)$ whenever $\rho < 1$, leaving at most two consecutive admissible means (and determining the minimizer uniquely whenever $m_\rho$ is admissible, as well as in the three closed regimes of part~(iii)). For $\rho \ge 1$ we have $m_\rho \ge n$, whereas the unique minimizer is attained at $n-1$. In general, two questions remain open: deciding between the two adjacent admissible means when $m_\rho$ is not admissible (for $c=-1$ with $N \ne 2n$ or for $0<\rho<1$), and determining the value of $\min_m \PP(X_m \le m)$ itself. Figure~\ref{fig:overview} illustrates the statement for $n=30$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_overview.pdf}
+\caption{Overview of Chv\'atal's problem for the Markov--P\'olya family with $n = 30$. Left: exact unimodal profiles $m \mapsto \PP(X_m \le m)$ (including the degenerate endpoints $m=0,n$, where $\PP=1$) with circled minimizers moving from $n/2$ ($N=2n$) through $2n/3$ (binomial) to $n-1$ ($\rho \ge 1$). Right: minimizer proportion $m^\star/n$ as a function of $\rho = nc/N$; for the hypergeometric points, $N$ is taken to be a multiple of $n$ (so that the admissible step is $h = a = 1$). The minimizers lie in the light-blue band $(m_\rho \pm 1)/n$ around $(2+\rho)/3$ for $\rho < 1$ and equal $(n-1)/n$ for $\rho \ge 1$.}
+\label{fig:overview}
+\end{figure}
+
+Table~\ref{tab:mp} summarizes the known and proved results for each branch of the Markov--P\'olya family.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{4.4cm}}
+\toprule
+Regime & Law of $X$ & Minimizer $m^\star$ & Status \\
+\midrule
+\multicolumn{4}{l}{\textbf{Known case: sampling with replacement ($c=0$)}} \\
+$c=0$ ($\rho=0$) & $\Bin(n,K/N)$ & $m^\star=\lfloor 2n/3+\frac12\rfloor$, the integer nearest to $2n/3$. & Proved~\cite{Janson2021,BPR2023,Sun2021}. \\
+\midrule
+\multicolumn{4}{l}{\textbf{This paper: sampling without replacement ($c=-1$)}} \\
+$c=-1$, $N=2n$ ($\rho=-\frac12$) & $\Hyp(2n,K,n)$ & $m^\star=n/2$ if $n$ is even; $(n-1)/2$ and $(n+1)/2$ if $n$ is odd. & Proved, without computer (Theorem~\ref{thm:sym}). \\
+$c=-1$, $2n\le N$ ($-\frac12\le\rho<0$) & $\Hyp(N,K,n)$ & Within one step $a$ of $m_\rho=n(2N-n)/(3N)$, and $m^\star=m_\rho$ if admissible. & Proved (Theorem~\ref{thm:main}(i),(ii)); computer-assisted. Tie-break in general: open. \\
+\midrule
+\multicolumn{4}{l}{\textbf{This paper: beta-binomial law ($c>0$)}} \\
+$c>0$, $0<\rho<1$ & $\mathrm{BB}(n; \frac{m}{\rho}, \frac{n-m}{\rho})$ & Within $1$ of $m_\rho=n(2+\rho)/3$, and $m^\star=m_\rho$ if integer. & Proved (Theorem~\ref{thm:main}(i),(ii)); computer-assisted (Section~\ref{sec:weak}). Tie-break: open. \\
+$c>0$, $\rho\ge1$ & $\mathrm{BB}(n; \frac{m}{\rho}, \frac{n-m}{\rho})$ & $m^\star=n-1$ (unique). & Proved, without computer (Theorem~\ref{thm:main}(iii)). \\
+\bottomrule
+\end{tabular}
+\caption{The minimizer in Chv\'atal's problem for the Markov--P\'olya family $\mathrm{MP}(N,K,n,c)$, with $\rho=nc/N$, $m_\rho = n(2+\rho)/3$, $a = n/\gcd(N,n)$, and $n\ge3$.}
+\label{tab:mp}
+\end{table}
+
+For $c = -1$, part~(ii) of Theorem~\ref{thm:main} shows that at most two admissible values of $K$, those adjacent to $(2N-n)/3$, can be optimal; the optimal proportion $K^\star/N$ differs from $(2 - n/N)/3$ by less than $1/\gcd(N,n)$, and $(2-n/N)/3$ decreases from the binomial value $2/3$ ($N \to \infty$) to $1/2$ ($N = 2n$). Because the target $K=(2N-n)/3$ and the step $d = N/\gcd(N,n)$ are invariant under the symmetry $(N,K,n)\mapsto(N,N-K,N-n)$ of Proposition~\ref{prop:symmetry}, the assumption $2n\le N$ can be dropped when restating the result in the original variable $K$.
+
+\begin{corollary}[Hypergeometric localization in $K$]\label{cor:hyp}
+Let $X_K \sim \Hyp(N,K,n)$ with $\min(n,N-n) \ge 3$, and let $d = N/\gcd(N,n)$; the admissible values of $K$ are the multiples of $d$. Every minimizer $K^\star$ of $K \mapsto \PP(X_K \le \EE[X_K])$ over admissible $K$ satisfies $|K^\star - (2N-n)/3| < d$, and $(2N-n)/3$ is the unique minimizer if it is admissible.
+\end{corollary}
+
+\paragraph{Scope: other negative values of $c$.}
+Theorem~\ref{thm:main} covers $c=-1$ and every real $c \ge 0$. For a real $c=-s<0$, one has $y^{(r,-s)}=s^r\,(y/s)(y/s-1)\cdots(y/s-r+1)$, so the formula of $\mathrm{MP}(N,K,n,-s)$ is the hypergeometric formula with $N/s$ and $K/s$ in place of $N$ and $K$. It is a probability law for every admissible $K$ only in special cases, for instance when $s$ is an integer dividing $K$ and $N$ (the balls then come in blocks of $s$, and $\mathrm{MP}(N,K,n,-s)=\Hyp(N/s,K/s,n)$), or when $s=1/s'$ with an integer $s'$ ($\mathrm{MP}(N,K,n,-1/s')=\Hyp(s'N,s'K,n)$); otherwise some factors $K-is$ are negative and the formula takes negative values (for instance $N=10$, $K=1$, $c=-0.4$, $n=5$, $x=4$). Whenever it is a probability law, the identity $\PP(X_m\le m)=Q_m^{(n,\theta)}$ of Proposition~\ref{prop:subseq} still holds, with $\theta=N/(ns)-1=-1-1/\rho$: for fixed $n$ and $m$ both sides are rational functions of $N/s$ that agree at infinitely many integers. Hence, for $n\ge3$ and $N/s\ge 2n$ (that is $-\frac12\le\rho<0$), Proposition~\ref{prop:main-polya} and the argument of Proposition~\ref{prop:K} give the localization of Theorem~\ref{thm:main}\textup{(ii)} around $m_\rho$, with the step of the admissible means. We do not develop these cases further: they are the hypergeometric problem with a rescaled population.
+
+\begin{remark}[An integer number of marked balls]\label{rem:integer-K}
+For $c\ge0$ and $g=\gcd(N,n)\ge2$, if $K$ is restricted to integers, the admissible means are the multiples of $a$, and the sequence is a subsequence of the sequence over all integer means. By Theorem~\ref{thm:main}\textup{(i)} and the argument of Proposition~\ref{prop:K}, for $c>0$ and $0<\rho<1$ every minimizer over the multiples of $a$ lies within $a$ of $m_\rho$, and for $\rho\ge1$ the minimizer is $n-a$. For $c=0$ the minimizers over the multiples of $a$ are among the two multiples of $a$ adjacent to $\lfloor 2n/3+\frac12\rfloor$, by Theorem~\ref{thm:binomial-known}.
+\end{remark}
+
+\subsection{One representation for the whole family}\label{subsec:polya-intro}
+
+All regimes are treated within a common framework. For $n \ge 1$, real $\theta > 0$, $\alpha \in \{0,1\}$ and $k \in \{0,\dots,n\}$, consider $\PP(\mathrm{BB}(n; k\theta, (n-k)\theta + \alpha) \le k)$, that is, for $\alpha = 1$ and $\alpha = 0$ respectively,
+\begin{equation}\label{eq:Q-intro}
+Q_k^{(n,\theta)} := \PP\Big(\mathrm{BB}\big(n;\, k\theta,\, (n-k)\theta + 1\big) \le k\Big)
+= \PP\Big(\mathrm{Beta}\big(k\theta,\,(n-k)\theta+1\big) \le \mathrm{Beta}(k+1,\,n-k)\Big)
+\end{equation}
+\begin{equation}\label{eq:R-intro}
+R_k^{(n,\theta)} := \PP\Big(\mathrm{BB}\big(n;\, k\theta,\, (n-k)\theta\big) \le k\Big)
+= \PP\Big(\mathrm{Beta}\big(k\theta,\,(n-k)\theta\big) \le \mathrm{Beta}(k+1,\,n-k)\Big)
+\end{equation}
+with independent beta variables and $Q_0 = Q_n = R_0 = R_n = 1$. The three branches are recovered as follows:
+\begin{itemize}
+\item \emph{Sampling without replacement} ($\alpha = 1$, $\theta = (N-n)/n = -1 - 1/\rho \ge 1$): $\PP(X_m \le m) = Q_m^{(n,\theta)}$ for every admissible $m$ (Proposition~\ref{prop:subseq}). The hypergeometric sequence is the subsequence of $(Q_k)$ along multiples of $a$.
+\item \emph{Binomial sampling} ($\theta \to \infty$): $Q_k^{(n,\theta)} \to \PP(\Bin(n,k/n) \le k)$.
+\item \emph{Beta-binomial law} ($\alpha = 0$, $\theta = N/(nc) = 1/\rho$): $\PP(X_m \le m) = R_m^{(n,\theta)}$ for every $m$.
+\end{itemize}
+The shift $\alpha = 1$ arises from the beta representation of the hypergeometric law (Lemma~\ref{lem:beta}); in~\eqref{eq:Q-intro} the mean of the beta-binomial variable is $nk\theta/(n\theta+1) < k$, so $Q_k$ is not itself a probability of not exceeding the mean. In terms of $k$, the target $m_\rho$ reads
+\[
+\kappa := \frac{n(1+2\theta)}{3(1+\theta)} \quad (\alpha = 1),
+\qquad
+\tilde\kappa := \frac{n(2\theta+1)}{3\theta} \quad (\alpha = 0).
+\]
+For $\alpha = 1$ the family is an interpolating tool defined for every real $\theta > 0$, of which the hypergeometric sequence is the subsequence along multiples of $a$.
+
+\begin{proposition}[The interpolating family]\label{prop:main-polya}
+Let $n \ge 1$ and $\theta > 0$.
+\begin{enumerate}
+\item[\textup{(i)}] The sequence $k \mapsto Q_k^{(n,\theta)}$ strictly decreases and then strictly increases on $\{0,\dots,n\}$; it has at most two minimizers, and two minimizers are consecutive integers.
+\item[\textup{(ii)}] If $n \ge 3$ and $\theta \ge 1$, every minimizer $k^\star$ satisfies $|k^\star - \kappa| < 1$.
+\item[\textup{(iii)}] If $n \ge 3$, $\theta \ge 1$ and $\kappa \in \mathbb{Z}$, then $\kappa$ is the unique minimizer.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Method and status of the proof}\label{subsec:how}
+
+Figure~\ref{fig:structure} shows how the results of the paper depend on each other.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/proof_structure.tex}}
+\caption{Logical structure of the proofs, read from left to right. An arrow from $A$ to $B$ indicates that $A$ is used to prove $B$. Green boxes are proved analytically by hand, orange boxes rely on an exact computer certificate, and the grey box is from the literature. Thick-bordered boxes on the right collect the parts of Theorem~\ref{thm:main} and Corollary~\ref{cor:hyp}. Intermediate lemmas used in a single proof are omitted.}
+\label{fig:structure}
+\end{figure}
+
+
+The proof proceeds in four steps, applied to both values of $\alpha$.
+\begin{enumerate}
+\item \emph{Cell identity} (Section~\ref{sec:polya}). For both families, $Q_{k+1} - Q_k = D_k(1 - J_k)$ and $R_{k+1} - R_k = \widetilde{D}_k(1 - \widetilde{J}_k)$, with $D_k, \widetilde{D}_k > 0$ and $J_k, \widetilde{J}_k$ explicit expectations of products of gamma variables (Lemma~\ref{lem:cell}); as $\theta \to \infty$, $J_k$ reduces to the integral of~\cite{BPR2023}.
+\item \emph{Unimodality} (Section~\ref{sec:unimodal}). A decomposition of the gamma variables shows that $k \mapsto J_k$ and $k \mapsto \widetilde{J}_k$ are strictly decreasing (for $\widetilde{J}_k$: by a product formula when $\theta$ is an integer, and by a Bernstein representation of the fractional part of the exponent otherwise), and that $\widetilde{J}_k > 1$ for $k \le n-2$ when $\theta \le 1$. This gives Theorem~\ref{thm:main}(i), Proposition~\ref{prop:main-polya}(i), and the $\rho \ge 1$ case of Theorem~\ref{thm:main}(iii).
+\item \emph{Reduction to two signs} (Section~\ref{sec:large-n}). By unimodality it suffices to decide the signs of $J_k-1$ or $\widetilde J_k-1$ at the two indices immediately outside the candidate set. A second-order expansion predicts these signs, with a margin of order $1/n^2$.
+\item \emph{All sample sizes.} For $\alpha=1$, the two signs are certified by two multivariate polynomial inequalities for $n\ge201$ (Section~\ref{sec:explicit}) and by univariate polynomial inequalities for $3\le n\le200$ (Appendix~\ref{app:small-n}). For $\alpha=0$, Section~\ref{sec:weak} keeps the factor $1-\rho$ in an exact discrete formula, and a single interval certificate gives the two signs for all sample sizes.
+\end{enumerate}
+
+\paragraph{Validity of the finite computation for all $n$.}
+The computer-assisted steps cover infinitely many sample sizes rigorously for two reasons. After analytic tail bounds control the truncated series uniformly in $n$, the reciprocal variables $u = 201/n \in (0,1]$ and $\lambda = 1/\theta \in (0,1]$ (for $c=-1$, $n\ge201$), or $u_k = 1/k$, $u_{k'} = 1/(n-1-k)$ and $z = k'/k$ (for $0<\rho<1$, $k,k'\ge 52$), compactify the domain into boxes whose boundary $u=0$ (resp.\ $u_{k'}=0$) corresponds to the limit $n\to\infty$. Moreover, no floating-point arithmetic is used in any conclusion. For $c=-1$, positivity on each box follows from checking that all Bernstein coefficients are strictly positive in exact rational arithmetic, with each rounded analytic constant rounded so as to preserve the inequality. For $0<\rho<1$, interval arithmetic on the dyadic grid $2^{-40}\mathbb{Z}$ rounds every operation outward in exact integer arithmetic, so rounding can only widen the enclosures (leading to further bisections or failure) and cannot produce a false sign. Each certificate is verified independently of the program that produced it and has been cross-checked by a separate implementation (Appendix~\ref{app:cert}).
+
+For $N=2n$, Section~\ref{subsec:exact-diff} gives a short direct proof based on a finite-difference identity, right after the heuristic derivation of $m_\rho$ (Section~\ref{subsec:heuristic}). Open questions appear in Section~\ref{sec:asymptotics}. We give one complete proof of each main result; analytic proofs of special cases that are covered by Theorem~\ref{thm:main} (large $n$ with a non-explicit threshold, $n\mid N$, integer $N/(nc)$) are not included.
+
+\subsection{Related results}\label{subsec:known}
+
+Lower bounds for the probability that a binomial variable exceeds its mean were obtained before Theorem~\ref{thm:binomial-known}~\cite{GM2014,PR2016,Doerr2018}. Motivated by Chv\'atal's problem, several authors have determined $\inf \PP(X \le \EE[X])$, or $\inf \PP(X \le \kappa\,\EE[X])$ for fixed $\kappa > 0$, over the parameters of classical families (Table~\ref{tab:known}). For continuous laws, and for laws on $\mathbb{N}$ indexed by a real parameter, the mean is not constrained to be an integer and the infimum is in general approached but not attained; the problem studied here keeps Chv\'atal's discrete constraint. For the hypergeometric distribution, lower bounds on $\PP(X > \EE[X])$ under parameter restrictions are given in~\cite{AP2026,AKKP2026}. To our knowledge, minimizing $\PP(X \le \EE[X])$ over admissible integer means has not been studied previously for either the hypergeometric or the beta-binomial distribution (P\'olya urns; see~\cite{JKK2005}). Compared with~\cite{BPR2023}, whose integral criterion corresponds to the limit $\theta\to\infty$ of our cell identity, we extend that criterion to the whole Markov--P\'olya family, prove unimodality analytically for every real $\theta>0$ (in the binomial limit this yields only weak unimodality, the strict version being due to~\cite{Sun2021}), and establish localization for $c=-1$ and $c>0$. Unlike the binomial case, the localization for finite $n$ relies on exact computer certificates.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{8.4cm} >{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+Distribution & Result on $\PP(X \le \EE[X])$ & References \\
+\midrule
+Poisson & Infimum $1/e$, not attained. & \cite{LXH2023} \\
+Geometric & Infimum $1/2$, not attained. & \cite{LXH2023} \\
+Pascal, negative binomial & Infimum $(r/(r+1))^r$ for the Pascal law with $r$ successes, conjectured in~\cite{LXH2023} and proved there for $r = 2,3$; general case in~\cite{GTH2024}. & \cite{LXH2023,GTH2024} \\
+Gamma & Infimum over shape and scale equal to $1/2$. & \cite{SHS2024} \\
+Weibull, Pareto & For $\kappa = 1$ and the Weibull law, infimum $1 - e^{-e^{-\gamma}}$ ($\gamma$ Euler's constant). & \cite{LHZ2023}$^\dagger$ \\
+$F$ & Infimum of $\PP(X \le \kappa\,\EE[X])$ for every $\kappa > 0$. & \cite{ZLH2024}$^\dagger$ \\
+Inverse Gaussian, log-normal, Gumbel, logistic & Infimum of $\PP(X \le \kappa\,\EE[X])$. & \cite{HLZZ2023}$^\dagger$ \\
+Laplace, Student & Infimum of $\PP(X \le \EE[X])$ equal to $1/2$. & \cite{HHHL2026}$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\caption{Chv\'atal-type results for other distributions in the literature; for the three branches of the Markov--P\'olya family ($c=-1, 0, >0$), see Table~\ref{tab:mp}. $^\dagger$Preprint.}
+\label{tab:known}
+\end{table}
+
+For the hypergeometric law, Ai, Karagiannis, Ku\v{z}elka and Pelekis~\cite{AKKP2026} prove that if $H\sim\Hyp(N,K,n)$ satisfies $Kn/N\ge\log(4/3)$ and $(N-K)(N-n)/N\ge\log(4/3)$, then $\PP(H>\EE[H])\ge\frac14$ when $\EE[H]$ is not an integer and $\PP(H>\EE[H])\ge\frac16$ when $\EE[H]$ is an integer, both bounds being best possible. Their result bounds the \emph{minimum} of $\PP(X>\EE[X])$, whereas localization concerns its \emph{maximum}, since $\PP(X>\EE[X])=1-\PP(X\le\EE[X])$. Unimodality connects the two questions: on the admissible means, the minimum of $\PP(X>\EE[X])$ is attained at one of the two extreme means.
+
+\begin{corollary}[The smallest probability of exceeding the mean]\label{cor:min-exceed}
+Under the hypotheses of Theorem~\ref{thm:main}, let $m_1<m_2<\dots<m_r$ be the admissible means in $(0,n)$, with $r\ge1$. Then
+\[
+\min_{1\le i\le r}\PP\big(X_{m_i}>m_i\big)=\min\big\{\PP\big(X_{m_1}>m_1\big),\ \PP\big(X_{m_r}>m_r\big)\big\},
+\]
+and when $r\ge3$ the minimum is not attained at any $m_i$ with $1<i<r$. For $c=-1$ the extreme means are $m_1=a$ and $m_r=n-a$, that is $K=N/\gcd(N,n)$ and $K=N-N/\gcd(N,n)$; for $c>0$ they are $1$ and $n-1$.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:main}\textup{(i)}, the sequence $i\mapsto\PP(X_{m_i}\le m_i)$ strictly decreases and then strictly increases, so $i\mapsto\PP(X_{m_i}>m_i)$ strictly increases and then strictly decreases. Its minimum is therefore attained at $i=1$ or $i=r$, and only there when $r\ge3$.
+\end{proof}
+
+Corollary~\ref{cor:min-exceed} gives no new numerical lower bound; it reduces the minimum over all integer means to two explicit boundary values, to which bounds such as those of~\cite{AKKP2026} can be applied.
+
+\section{Notation and Symmetry Reduction}\label{sec:distributions}
+
+\subsection{Notation}\label{subsec:notation}
+
+We use the following notation.
+\begin{itemize}
+\item $N \ge 2$ (population size), $n \in \{1,\dots,N-1\}$ (sample size), $K \in \{0,\dots,N\}$ (number of marked items, or successes, in the population); $f := n/N$ and $p := K/N$.
+\item $g := \gcd(N,n)$, $d := N/g$, $a := n/g$, $b := d - a$, so that $N = gd$, $n = ga$, $\gcd(a,d) = 1$.
+\item Admissible values: $\EE[\Hyp(N,K,n)] = nK/N$ is an integer if and only if $K = jd$ with $j \in \{0,\dots,g\}$, and then the expectation is $m = ja$. We write
+\begin{equation}\label{eq:q-intro}
+q_j = q_j(N,n) := \PP\big(\Hyp(N,jd,n) \le ja\big), \qquad j \in \{0,1,\dots,g\},
+\end{equation}
+for the probability that the hypergeometric variable with $K = jd$ is at most its expectation; see also~\eqref{eq:q-def}.
+\item $j^\star$ denotes a global minimizer of $j \mapsto q_j(N,n)$, and $K^\star := j^\star d$, $m^\star := j^\star a$ the corresponding number of marked items and expectation.
+\item The predicted location of the minimizer, measured in admissible steps, is
+\begin{equation}\label{eq:tau}
+\tau := \frac{2N-n}{3d} = \frac{g(2d-a)}{3d},
+\end{equation}
+so that Theorem~\ref{thm:main}\textup{(ii)} states $|j^\star - \tau| < 1$, with $j^\star = \tau$ unique when $\tau \in \mathbb{Z}$.
+\item $\theta := b/a = (N-n)/n = (1-f)/f$, $\Theta := \theta + 1$, and $\kappa := a\tau = n(1+2\theta)/(3(1+\theta))$.
+\item The distributions $\Hyp(N,K,n)$, $\Bin(n,p)$ and $\mathrm{Beta}(\alpha,\beta)$ are hypergeometric, binomial and beta. The beta-binomial mass is
+\[
+\PP(\mathrm{BB}(n;\alpha,\beta)=x)
+=\binom{n}{x}\frac{(\alpha)_x(\beta)_{n-x}}{(\alpha+\beta)_n}.
+\]
+The gamma law $\mathrm{Gamma}(c)$ has shape $c>0$ and unit scale, with $\mathrm{Gamma}(0):=\delta_0$. Write $\mathrm{Dir}$ for the Dirichlet law and $\mathrm{Uniform}[0,1]$ for the uniform law.
+\item $(x)_r := x(x+1)\cdots(x+r-1)$ is the rising factorial, $\psi := \Gamma'/\Gamma$ is the digamma function, $\binom{r}{s} := 0$ if $s < 0$ or $s > r$, and $\Phi$, $\phi$ are the standard normal distribution function and density.
+\end{itemize}
+
+\subsection{The Hypergeometric Distribution}
+
+Let $N \ge 2$, $n \in \{1,\dots,N-1\}$, and $K \in \{0,\dots,N\}$ be integers. A random variable $X \sim \Hyp(N,K,n)$ represents the number of successes in $n$ draws without replacement from a population of size $N$ containing $K$ successes. Its probability mass function is
+\begin{equation}\label{eq:hypergeom-pmf}
+\PP(X = k) = \frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}},
+\qquad \max(0, n+K-N) \le k \le \min(n,K),
+\end{equation}
+Its first three cumulants are
+\begin{align}
+\EE[X] &= \frac{nK}{N} = np, \label{eq:mean} \\
+\Var(X) &= n p (1-p) \frac{N-n}{N-1} = n p (1-p)(1-f)\frac{N}{N-1}, \label{eq:var} \\
+\EE\big[(X-\EE[X])^3\big] &= n p (1-p)(1-2p)\frac{(N-n)(N-2n)}{(N-1)(N-2)}. \label{eq:mu3}
+\end{align}
+
+\subsection{Symmetry and Arithmetic Reduction}
+
+The sequence of interest is
+\begin{equation}\label{eq:q-def}
+q_j(N,n) := \PP\!\left(\Hyp(N, jd, n) \le ja\right)
+= \frac{1}{\binom{N}{n}} \sum_{k=0}^{ja} \binom{jd}{k}\binom{N-jd}{n-k},
+\qquad j \in \{0,1,\dots,g\}.
+\end{equation}
+We have $q_0(N,n) = q_g(N,n) = 1$, and $q_j(N,n) < 1$ for every interior index $1 \le j \le g-1$ (since $ja < n$ and $(g-j)d > 0$ give a positive probability to $k = ja+1$ whenever $ja+1 \le \min(n,jd)$).
+
+\begin{proposition}[Symmetry reduction]\label{prop:symmetry}
+For any $N \ge 2$, $n \in \{1,\dots,N-1\}$, and $K \in \{0,\dots,N\}$,
+\[
+\PP\!\left(\Hyp(N,K,n) \le \frac{nK}{N}\right)
+= \PP\!\left(\Hyp(N,N-K,N-n) \le \frac{(N-n)(N-K)}{N}\right).
+\]
+In particular, we may assume without loss of generality that $2n \le N$, i.e., $f = n/N \le 1/2$.
+\end{proposition}
+
+\begin{proof}
+Let $X \sim \Hyp(N,K,n)$ count the successes in a sample of size $n$ drawn without replacement from $N$ items containing $K$ successes. Define $Y := (N-K) - (n-X) = N - n - K + X$, which counts the failures among the $N-n$ undrawn items. Hence $Y \sim \Hyp(N, N-K, N-n)$ with mean $\EE[Y] = N - n - K + \EE[X]$, so the events $\{Y \le \EE[Y]\}$ and $\{X \le \EE[X]\}$ are identical.
+\end{proof}
+
+When $N = 2n$ ($f = 1/2$), we have $g = n$, $d = 2$, and $a = 1$, and Proposition~\ref{prop:symmetry} yields the exact reflection symmetry
+\begin{equation}\label{eq:sym-half}
+q_{n-j}(2n,n) = q_j(2n,n) \qquad \text{for all } j \in \{0,1,\dots,n\}.
+\end{equation}
+
+\subsection{\texorpdfstring{Heuristic derivation of $m_\rho = n(2+\rho)/3$}{Heuristic derivation of the target}}\label{subsec:heuristic}
+
+The following computation is heuristic and is not used in any proof; it motivates the target $m_\rho = n(2+\rho)/3$ of Theorem~\ref{thm:main}.
+
+For large $N$ with $f = n/N \in (0,1/2]$ and $p = K/N \in (0,1)$ bounded away from $0$ and $1$, let $\sigma = \sqrt{\Var(X)}$ and $\gamma_1 = \EE[(X-\EE[X])^3]/\sigma^3$. From~\eqref{eq:var}--\eqref{eq:mu3},
+\[
+\sigma \sim \sqrt{n p(1-p)(1-f)},
+\qquad
+\gamma_1 \sim \frac{(1-2p)(1-2f)}{\sqrt{n p(1-p)(1-f)}}.
+\]
+Since $m = \EE[X]$ is an integer, applying a continuity correction of $1/2$ together with the first-order Edgeworth term for $\PP(X \le m)$ suggests
+\begin{align}
+\PP(X \le m)
+&\approx \Phi\!\left(\frac{1}{2\sigma}\right) + \frac{\gamma_1}{6}\phi(0) \notag \\
+&\approx \frac{1}{2} + \frac{1}{\sqrt{2\pi n}}
+\left[\frac{1}{2\sqrt{p(1-p)(1-f)}} + \frac{(1-2p)(1-2f)}{6\sqrt{p(1-p)(1-f)}}\right]
+= \frac{1}{2} + \frac{g_f(p)}{\sqrt{2\pi n}}, \label{eq:edgeworth}
+\end{align}
+where
+\begin{equation}\label{eq:gf}
+g_f(p) := \frac{(2-f) - (1-2f)p}{3\sqrt{p(1-p)(1-f)}}, \qquad p \in (0,1).
+\end{equation}
+Differentiating~\eqref{eq:gf} gives
+\[
+g_f'(p) = \frac{3p - (2-f)}{6\sqrt{1-f}\,\big(p(1-p)\big)^{3/2}}.
+\]
+The unique minimizer of $g_f$ on $(0,1)$ is therefore
+\begin{equation}\label{eq:pstar}
+p^\star(f) = \frac{2-f}{3} \qquad \Longleftrightarrow \qquad K^\star(N,n) \approx \frac{2N-n}{3}.
+\end{equation}
+
+The same computation applies to the whole Markov--P\'olya family. For $X \sim \mathrm{MP}(N,K,n,c)$ and $p = K/N$,
+\[
+\Var(X) = np(1-p)\,\frac{N+nc}{N+c},
+\qquad
+\EE\big[(X-\EE[X])^3\big] = np(1-p)(1-2p)\,\frac{(N+nc)(N+2nc)}{(N+c)(N+2c)},
+\]
+and minimizing $\big(3 + r(1-2p)\big)/\sqrt{p(1-p)}$, with $r := (N+2nc)/(N+2c)$, gives $p^\star = (3+r)/6$. As $n \to \infty$ with $\rho = nc/N$ fixed, $r \to 1 + 2\rho$ and $p^\star \to (2+\rho)/3$, which gives $m_\rho = n(2+\rho)/3$; for $c = -1$ it gives $(2-n/N)/3$, and for $c = 0$ it gives $2/3$.
+
+\subsection{\texorpdfstring{An exact difference identity and the case $N = 2n$}{An exact difference identity and the case N = 2n}}\label{subsec:exact-diff}
+
+Before introducing the general beta-binomial framework, we record a short direct proof of Theorem~\ref{thm:main} in the symmetric hypergeometric case $N = 2n$, independent of Sections~\ref{sec:polya}--\ref{sec:weak}. The following elementary lemma is the discrete analogue of the derivative formula $\frac{d}{dp}\PP(\Bin(n,p) \le m) = -n\binom{n-1}{m}p^m(1-p)^{n-m-1}$ used in the binomial setting.
+
+\begin{lemma}[Exact finite-difference identity]\label{lem:diff}
+Let $N \ge 2$, $n \in \{1,\dots,N-1\}$, $g = \gcd(N,n)$, $d = N/g$, and $a = n/g$. For every $j \in \{0,1,\dots,g-1\}$,
+\begin{equation}\label{eq:exact-diff}
+\begin{aligned}
+\binom{N}{n}\Big(q_{j+1}(N,n) - q_j(N,n)\Big)
+&= \sum_{s=1}^{a} \binom{(j+1)d}{ja+s}\binom{N-(j+1)d}{n-ja-s}\\
+&\quad - \sum_{r=0}^{d-1} \binom{jd+r}{ja}\binom{N-jd-r-1}{n-ja-1}.
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For any integers $0 \le K \le N-1$ and $0 \le m \le n-1$, applying Pascal's identity to $\binom{K+1}{k}$ and $\binom{N-K}{n-k}$ yields
+\begin{align*}
+&\sum_{k=0}^{m}\binom{K+1}{k}\binom{N-K-1}{n-k} - \sum_{k=0}^{m}\binom{K}{k}\binom{N-K}{n-k} \\
+&\qquad = \sum_{k=0}^{m}\left[\binom{K}{k} + \binom{K}{k-1}\right]\binom{N-K-1}{n-k}
+- \sum_{k=0}^{m}\binom{K}{k}\left[\binom{N-K-1}{n-k} + \binom{N-K-1}{n-k-1}\right] \\
+&\qquad = \sum_{k=1}^{m}\binom{K}{k-1}\binom{N-K-1}{n-k}
+- \sum_{k=0}^{m}\binom{K}{k}\binom{N-K-1}{n-k-1}
+= -\binom{K}{m}\binom{N-K-1}{n-m-1},
+\end{align*}
+since re-indexing the first sum by $i = k - 1$ cancels all terms with $0 \le k \le m - 1$ in the second sum (for $m = 0$, the first sum is empty and only the $k = 0$ term remains).
+
+Fix $j \in \{0,\dots,g-1\}$ and set $m := ja \le n - a \le n - 1$. Summing the identity above over $K = jd + r$ for $r = 0,1,\dots,d-1$ telescopes to
+\[
+\sum_{k=0}^{ja}\binom{(j+1)d}{k}\binom{N-(j+1)d}{n-k}
+- \sum_{k=0}^{ja}\binom{jd}{k}\binom{N-jd}{n-k}
+= -\sum_{r=0}^{d-1}\binom{jd+r}{ja}\binom{N-jd-r-1}{n-ja-1}.
+\]
+Adding the remaining $a$ terms $k = ja+1,\dots,(j+1)a$ to the first sum produces $\binom{N}{n}(q_{j+1}(N,n) - q_j(N,n))$ and gives~\eqref{eq:exact-diff}.
+\end{proof}
+
+Specializing Lemma~\ref{lem:diff} to $N = 2n$ immediately yields a complete proof of the symmetric case.
+
+\begin{theorem}[Symmetric case $N = 2n$]\label{thm:sym}
+For every integer $n \ge 2$ and every $j \in \{0,1,\dots,n-1\}$,
+\begin{equation}\label{eq:sym-diff}
+\binom{2n}{n}\Big(q_{j+1}(2n,n) - q_j(2n,n)\Big)
+= \binom{2j}{j}\binom{2n-2j-2}{n-j-1} \cdot \frac{2j + 1 - n}{(j+1)(n-j)}.
+\end{equation}
+Consequently, for every $j \in \{0,1,\dots,n\}$:
+\begin{itemize}
+\item if $n$ is even,
+\[
+\PP\!\left(\Hyp(2n,2j,n) \le j\right)
+\ge \PP\!\left(\Hyp(2n,n,n) \le \frac{n}{2}\right),
+\]
+with strict inequality for all $j \neq n/2$;
+\item if $n$ is odd,
+\[
+\PP\!\left(\Hyp(2n,2j,n) \le j\right)
+\ge \PP\!\left(\Hyp(2n,n-1,n) \le \frac{n-1}{2}\right)
+= \PP\!\left(\Hyp(2n,n+1,n) \le \frac{n+1}{2}\right),
+\]
+with strict inequality for all $j \notin \{(n-1)/2, (n+1)/2\}$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+For $N = 2n$, we have $g = n$, $d = 2$, and $a = 1$. Identity~\eqref{eq:exact-diff} becomes
+\begin{align*}
+\binom{2n}{n}\Big(q_{j+1}(2n,n) - q_j(2n,n)\Big)
+&= \binom{2j+2}{j+1}\binom{2n-2j-2}{n-j-1} \\
+&\quad - \binom{2j}{j}\binom{2n-2j-1}{n-j-1}
+- \binom{2j+1}{j}\binom{2n-2j-2}{n-j-1}.
+\end{align*}
+Using $\binom{2j+2}{j+1} = 2\binom{2j+1}{j}$, the first and third terms combine into $\binom{2j+1}{j}\binom{2n-2j-2}{n-j-1}$. Applying $\binom{2j+1}{j} = \frac{2j+1}{j+1}\binom{2j}{j}$ and $\binom{2n-2j-1}{n-j-1} = \frac{2n-2j-1}{n-j}\binom{2n-2j-2}{n-j-1}$, we obtain
+\[
+\binom{2n}{n}\Big(q_{j+1}(2n,n) - q_j(2n,n)\Big)
+= \binom{2j}{j}\binom{2n-2j-2}{n-j-1}\left(\frac{2j+1}{j+1} - \frac{2n-2j-1}{n-j}\right).
+\]
+Since $\frac{2j+1}{j+1} - \frac{2n-2j-1}{n-j} = \left(2 - \frac{1}{j+1}\right) - \left(2 - \frac{1}{n-j}\right) = \frac{2j+1-n}{(j+1)(n-j)}$, identity~\eqref{eq:sym-diff} follows.
+
+Because $\binom{2j}{j}\binom{2n-2j-2}{n-j-1} > 0$ and $(j+1)(n-j) > 0$ for all $0 \le j \le n-1$, the sign of $q_{j+1}(2n,n) - q_j(2n,n)$ equals the sign of $2j + 1 - n$. If $n$ is even, the sequence strictly decreases on $\{0,\dots,n/2\}$ and strictly increases on $\{n/2,\dots,n\}$. If $n$ is odd, it strictly decreases on $\{0,\dots,(n-1)/2\}$, satisfies $q_{(n-1)/2}(2n,n) = q_{(n+1)/2}(2n,n)$ (for $j = (n-1)/2$), and strictly increases on $\{(n+1)/2,\dots,n\}$.
+\end{proof}
+
+\section{The Common Representation}\label{sec:polya}
+
+This section establishes the structure shared by all regimes: the beta representation, which places the hypergeometric sequences inside the family~\eqref{eq:Q-intro}, the cell identity for both families~\eqref{eq:Q-intro} and~\eqref{eq:R-intro}, and the decomposition of the gamma variables used in Section~\ref{sec:unimodal}. The distributional notation is that of Section~\ref{subsec:notation}.
+
+\subsection{A beta representation and the interpolating family}
+
+\begin{lemma}[Beta representation]\label{lem:beta}
+For integers $0 \le k < n < N$ and $k < K \le N - n + k$,
+\[
+\PP\big(\Hyp(N,K,n) \le k\big) = \PP(V \le U),
+\]
+where $U \sim \mathrm{Beta}(k+1, n-k)$ and $V \sim \mathrm{Beta}(K-k, N-K-n+k+1)$ are independent.
+\end{lemma}
+
+\begin{proof}
+Throw $n$ red and $N-n$ blue independent uniform points in $[0,1]$. The set of the $K$ leftmost points is a uniformly random $K$-subset, so the number of red points among them has law $\Hyp(N,K,n)$. Let $U$ be the position of the $(k+1)$-st red point and $V$ that of the $(K-k)$-th blue point. Then $\Hyp \le k$ if and only if at least $K-k$ blue points lie to the left of $U$, i.e., if and only if $V < U$. The laws of $U$ and $V$ are those of order statistics of independent uniform samples, and $U$, $V$ are independent.
+\end{proof}
+
+For $n \ge 1$ and real $\theta > 0$ define
+\begin{equation}\label{eq:Q-def}
+\begin{aligned}
+Q_k = Q_k^{(n,\theta)} &:= \PP\Big(\mathrm{Beta}\big(k\theta,(n-k)\theta+1\big) \le \mathrm{Beta}(k+1,n-k)\Big)\\
+&= \PP\Big(\mathrm{BB}\big(n;k\theta,(n-k)\theta+1\big) \le k\Big),
+\end{aligned}
+\end{equation}
+for $0 \le k \le n$, with $Q_0 = Q_n = 1$ (the two beta variables are independent; the second expression follows by conditioning on the first beta variable).
+
+\begin{proposition}[Subsequence property]\label{prop:subseq}
+Let $\theta = b/a = (N-n)/n$. Then $q_j(N,n) = Q^{(n,\theta)}_{ja}$ for every $j \in \{0,1,\dots,g\}$. Moreover, $2n \le N$ if and only if $\theta \ge 1$, and $Q_k^{(n,\theta)} \to \PP(\Bin(n,k/n) \le k)$ as $\theta \to \infty$.
+\end{proposition}
+
+\begin{proof}
+For $1 \le j \le g-1$ apply Lemma~\ref{lem:beta} with $K = jd$ and $k = ja$: then $K - k = jb = ja\theta$ and $N - K - n + k + 1 = (g-j)b + 1 = (n-ja)\theta + 1$. The cases $j \in \{0,g\}$ are trivial. As $\theta \to \infty$, $\mathrm{Beta}(k\theta,(n-k)\theta+1) \to k/n$ in probability, and $\PP(\mathrm{Beta}(k+1,n-k) \ge k/n) = \PP(\Bin(n,k/n) \le k)$.
+\end{proof}
+
+Thus unimodality of $k \mapsto Q_k^{(n,\theta)}$ for real $\theta$ implies unimodality of $j \mapsto q_j(N,n)$, for every $a$.
+
+\subsection{The cell identity}
+
+The following identity is the analogue, for the family~\eqref{eq:Q-def}, of the integral criterion used by Barabesi, Pratelli, and Rigo~\cite{BPR2023} in the binomial case. We state it at the same time for the family~\eqref{eq:R-intro} of the branch $c > 0$. For $\alpha \in \{0,1\}$, $n \ge 1$, real $\theta > 0$ and $k \in \{0,\dots,n\}$ put
+\[
+Q_k^{(n,\theta,\alpha)} := \PP\Big(\mathrm{BB}\big(n;k\theta,(n-k)\theta+\alpha\big) \le k\Big) = \PP\Big(\mathrm{Beta}\big(k\theta,(n-k)\theta+\alpha\big) \le \mathrm{Beta}(k+1,n-k)\Big),
+\]
+with $Q_0^{(n,\theta,\alpha)} = Q_n^{(n,\theta,\alpha)} = 1$, so that $Q_k^{(n,\theta,1)} = Q_k$ and $Q_k^{(n,\theta,0)} = R_k^{(n,\theta)}$.
+
+Fix $\alpha \in \{0,1\}$ and $0 \le k \le n-1$, and put $k' := n-1-k$. Let $Y_1 \sim \mathrm{Gamma}(k\theta)$, $Y_2 \sim \mathrm{Gamma}(\theta)$, $Y_3 \sim \mathrm{Gamma}(k'\theta+\alpha)$ be independent, $S := Y_1 + Y_2 + Y_3$, $V_L := Y_1/S \sim \mathrm{Beta}(k\theta,(k'+1)\theta+\alpha)$ and $V_R := (Y_1+Y_2)/S \sim \mathrm{Beta}((k+1)\theta,k'\theta+\alpha)$; when $\alpha = 0$ and $k' = 0$, $Y_3 = 0$ and $V_R \equiv 1$. Let $U_{(1)} < \dots < U_{(n)}$ be the order statistics of $n$ independent uniform variables, independent of the $Y_i$, with $U_{(n+1)} := 1$, and let $\beta_k(x) := n\binom{n-1}{k}x^k(1-x)^{k'}$ be the density of $U_{(k+1)}$.
+
+\begin{lemma}[Cell identity]\label{lem:cell}
+For every $\alpha \in \{0,1\}$, real $\theta > 0$ and $0 \le k \le n-1$,
+\[
+Q_{k+1}^{(n,\theta,\alpha)} - Q_k^{(n,\theta,\alpha)} = D_k^{(\alpha)}\,\big(1 - J_k^{(\alpha)}\big),
+\qquad
+D_k^{(\alpha)} := \binom{n}{k+1}\frac{((k+1)\theta)_{k+1}\,(k'\theta+\alpha)_{k'}}{(n\theta+\alpha)_n} > 0,
+\]
+\[
+J_k^{(\alpha)} := \frac{\EE\big[(A + \xi Z)^k\,(C_\alpha + (1-\xi)Z)^{k'}\big]}{\EE\big[(A+Z)^k\big]\,\EE\big[C_\alpha^{k'}\big]},
+\]
+where $A \sim \mathrm{Gamma}(k\theta)$, $Z \sim \mathrm{Gamma}(\theta+1)$, $C_\alpha \sim \mathrm{Gamma}(k'\theta+\alpha)$ (with $C_0 := 0$ if $k' = 0$) and $\xi \sim \mathrm{Uniform}[0,1]$ are independent. We write $D_k := D_k^{(1)}$, $J_k := J_k^{(1)}$, $C := C_1$, $\widetilde{D}_k := D_k^{(0)}$ and $\widetilde{J}_k := J_k^{(0)}$. When $k'\theta + \alpha > 0$, $D_k^{(\alpha)} = \binom{n}{k+1}\,\frac{B((k+1)(\theta+1),\,k'(\theta+1)+\alpha)}{B((k+1)\theta,\,k'\theta+\alpha)}$.
+\end{lemma}
+
+\begin{proof}
+Since $Q_{k+1}^{(n,\theta,\alpha)} = \PP(V_R \le U_{(k+2)})$, $Q_k^{(n,\theta,\alpha)} = \PP(V_L \le U_{(k+1)})$ and $V_L \le V_R$,
+\[
+Q_{k+1}^{(n,\theta,\alpha)} - Q_k^{(n,\theta,\alpha)} = \PP\big(U_{(k+1)} < V_R \le U_{(k+2)}\big) - \PP\big(V_L \le U_{(k+1)} < V_R\big).
+\]
+\emph{The case $\alpha = 0$, $k = n-1$.} Then $V_R \equiv 1$, so the first term is $1 = \widetilde{D}_{n-1}$, and $V_L = B := Y_1/(Y_1+Y_2) \sim \mathrm{Beta}((n-1)\theta,\theta)$, so the second term is $\EE[1 - B^n] = \EE\big[(1-B)\int_0^1 n(B + \xi(1-B))^{n-1}\,d\xi\big]$. Size-biasing $(Y_1,Y_2)/(Y_1+Y_2)$ by $1 - B$, whose mean is $1/n$, replaces $Y_2$ by $Z$; since $A + Z$ is independent of $A/(A+Z)$, the second term equals $\EE[(A+\xi Z)^{n-1}]/\EE[(A+Z)^{n-1}] = \widetilde{J}_{n-1}$.
+
+\emph{The case $k'\theta + \alpha > 0$.} The first term equals $\EE[\binom{n}{k+1}V_R^{k+1}(1-V_R)^{k'}] = \EE[V_R\,\beta_k(V_R)]/(k+1)$, and the beta integral gives the two closed forms of $D_k^{(\alpha)}$. Since $V_L = BV_R$ with $B := Y_1/(Y_1+Y_2) \sim \mathrm{Beta}(k\theta,\theta)$ independent of $V_R$ and $\EE[1-B] = 1/(k+1)$, the first term also equals $\EE[(V_R - V_L)\,\beta_k(V_R)]$. The second term equals
+\[
+\EE\int_{V_L}^{V_R}\beta_k(x)\,dx = \int_0^1 \EE\Big[(V_R - V_L)\,\beta_k\big(V_R - v(V_R - V_L)\big)\Big]\,dv.
+\]
+With $(P_1,P_2,P_3) := (Y_1,Y_2,Y_3)/S \sim \mathrm{Dir}(k\theta,\theta,k'\theta+\alpha)$ we have $V_R - v(V_R-V_L) = P_1 + (1-v)P_2$ and $1 - (V_R - v(V_R - V_L)) = P_3 + vP_2$. Size-biasing a Dirichlet vector by its second coordinate adds $1$ to the second parameter; representing the resulting $\mathrm{Dir}(k\theta,\theta+1,k'\theta+\alpha)$ vector as $(A,Z,C_\alpha)/(A+Z+C_\alpha)$, whose total is independent of its direction, and noting that both $\beta_k(P_1+(1-v)P_2)$ and $\beta_k(V_R)$ are homogeneous of degree $k + k' = n-1$ in $(A,Z,C_\alpha)$, we obtain the second term as $D_k^{(\alpha)} J_k^{(\alpha)}$ (with $\xi = 1 - v$).
+\end{proof}
+
+Hence the sign of $Q_{k+1} - Q_k$ is the sign of $1 - J_k$, and that of $R_{k+1}^{(n,\theta)} - R_k^{(n,\theta)}$ is the sign of $1 - \widetilde{J}_k$. When $\theta \to \infty$, the gamma variables concentrate and $J_k$ converges to $\int_0^1(1-\frac{v}{k+1})^k(1+\frac{v}{n-k-1})^{n-k-1}\,dv$, which plays the role of the integral in the criterion of~\cite{BPR2023}. The ratio defining $J_k^{(\alpha)}$ can be removed by absorbing the powers of the denominator into the gamma laws.
+
+\subsection{A splitting identity}
+
+\begin{lemma}[Splitting]\label{lem:split}
+Let $\theta > 0$, $\nu := \lfloor\theta\rfloor$, $Z \sim \mathrm{Gamma}(\theta+1)$ and $\xi \sim \mathrm{Uniform}[0,1]$ independent. Then $(\xi Z,(1-\xi)Z) \overset{d}{=} \zeta\,(G,G')$, where $\zeta \sim \mathrm{Beta}(\theta+1,\nu+1-\theta)$; $I$ is uniform on $\{0,\dots,\nu\}$; conditionally on $I = i$, $G \sim \mathrm{Gamma}(i+1)$ and $G' \sim \mathrm{Gamma}(\nu+1-i)$ are independent; and $\zeta$ is independent of $(I,G,G')$.
+\end{lemma}
+
+\begin{proof}
+Since $\nu + 1 - \theta > 0$, the beta--gamma algebra gives $Z \overset{d}{=} \zeta Z'$ with $Z' \sim \mathrm{Gamma}(\nu+2)$ independent of $\zeta$. The pair $(\xi Z',(1-\xi)Z')$ has density $(s+t)^\nu e^{-s-t}/(\nu+1)!$ on $(0,\infty)^2$, which by the binomial formula equals $\frac{1}{\nu+1}\sum_{i=0}^{\nu}\frac{s^i e^{-s}}{i!}\cdot\frac{t^{\nu-i}e^{-t}}{(\nu-i)!}$.
+\end{proof}
+
+Inserting Lemma~\ref{lem:split} into $J_k$ and integrating out $A$ and $C$ conditionally on $(I,\zeta,G,G')$ gives
+\begin{equation}\label{eq:J-dec}
+J_k = \frac{1}{\nu+1}\sum_{i=0}^{\nu}\EE_\zeta\Big[R_{i,\zeta}(k)\,L_{i,\zeta}(n-1-k)\Big],
+\end{equation}
+\[
+R_{i,\zeta}(k) := \frac{\EE[(A+\zeta G)^k]}{\EE[(A+Z)^k]},
+\qquad
+L_{i,\zeta}(k') := \frac{\EE[(C+\zeta G')^{k'}]}{\EE[C^{k'}]},
+\]
+where the expectations in $R$ and $L$ are over $(A,G)$ and $(C,G')$ given $(I,\zeta) = (i,\zeta)$, and the law of $(I,\zeta)$ does not depend on $k$.
+
+\subsection{Monotonicity of the two factors}
+
+\begin{lemma}[Two digamma inequalities]\label{lem:psi}
+Let $\psi = \Gamma'/\Gamma$.
+\begin{enumerate}
+\item[(i)] If $s \ge 1$, then $x \mapsto x\,(\psi(x+s) - \psi(x))$ is nondecreasing on $(0,\infty)$.
+\item[(ii)] If $c \ge 1/2$, then $y \mapsto y\,\psi'(y+c)$ is strictly increasing on $[0,\infty)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+From $\frac{1}{r+x} = \int_0^\infty e^{-(r+x)t}\,dt$ and the series of $\psi$ and $\psi'$ we have $\psi(x+s) - \psi(x) = \int_0^\infty e^{-xt}w_s(t)\,dt$ with $w_s(t) = \frac{1-e^{-st}}{1-e^{-t}}$, and $\psi'(y+c) = \int_0^\infty e^{-yt}\kappa_c(t)\,dt$ with $\kappa_c(t) = \frac{te^{-ct}}{1-e^{-t}}$. If $\phi$ is $C^1$ and bounded on $(0,\infty)$ with $t\phi'(t)$ bounded, then for $x > 0$ integration by parts gives $\frac{d}{dx}\big(x\int_0^\infty e^{-xt}\phi(t)\,dt\big) = -\int_0^\infty t\,\phi'(t)\,e^{-xt}\,dt$ (the boundary terms $t\phi(t)e^{-xt}$ vanish at $0$ and at $\infty$); in (ii) this also holds at $y = 0$, because $t\kappa_c(t) \to 0$ as $t \to \infty$. For (i), $(\log w_s)'(t) = \frac{s}{e^{st}-1} - \frac{1}{e^t-1} \le 0$ because $u \mapsto u/(e^{ut}-1)$ is nonincreasing. For (ii), $(\log\kappa_c)'(t) = \frac{1}{t} - \frac{1}{e^t-1} - c < \frac{1}{2} - c \le 0$, since $0 < \frac{1}{t} - \frac{1}{e^t-1} < \frac{1}{2}$ for $t > 0$.
+\end{proof}
+
+\begin{lemma}[Right factor]\label{lem:L}
+For every $\zeta \in [0,1]$ and $i$, the map $k' \mapsto L_{i,\zeta}(k')$ is nondecreasing on $\{0,1,2,\dots\}$.
+\end{lemma}
+
+\begin{proof}
+Since $\EE[C^{k'-l}]/\EE[C^{k'}] = 1/\prod_{r=0}^{l-1}((\theta+1)k' - r)$,
+\[
+L_{i,\zeta}(k') = \sum_{l=0}^{k'} e_l(k')\,\zeta^l\,\EE[G'^l],
+\qquad
+e_l(k') := \frac{1}{l!}\prod_{r=0}^{l-1}\frac{k'-r}{(\theta+1)k'-r}.
+\]
+Each factor is nonnegative for $k' \ge l$ and has derivative $\theta r/((\theta+1)k'-r)^2 \ge 0$ in $k'$, while $e_l(k') = 0$ for integers $k' < l$. Hence each $e_l$ is nondecreasing on the integers.
+\end{proof}
+
+\begin{lemma}[Left factor]\label{lem:R}
+Let $\mu := i + 1$, so that $1 \le \mu \le \nu+1 \le \theta + 1$. Then
+\[
+R_{i,\zeta}(k) = \rho_\mu(k)\,\EE\big[\zeta^{M_k}\big],
+\qquad
+\rho_\mu(k) := \frac{(k\theta+\mu)_k}{(k\theta+\theta+1)_k},
+\qquad
+M_k \sim \mathrm{BB}(k;\mu,k\theta),
+\]
+and $k \mapsto R_{i,\zeta}(k)$ is nonincreasing on $\{0,1,2,\dots\}$, strictly if $\mu < \theta+1$ (in particular for $i = 0$).
+\end{lemma}
+
+\begin{proof}
+\emph{Factorization.} Expanding and using the Vandermonde identity for rising factorials, $\EE[(A+\zeta G)^k] = \sum_l\binom{k}{l}(k\theta)_{k-l}(\mu)_l\zeta^l = (k\theta+\mu)_k\,\EE[\zeta^{M_k}]$, while $A + Z \sim \mathrm{Gamma}(k\theta+\theta+1)$ gives $\EE[(A+Z)^k] = (k\theta+\theta+1)_k$.
+
+\emph{$\rho_\mu$ decreases.} We have $\log\rho_\mu(k) = -\int_\mu^{\theta+1}\big[\psi(k(\theta+1)+c) - \psi(k\theta+c)\big]\,dc$. With $y_1 = k\theta < y_2 = k(\theta+1)$, the $k$-derivative of the integrand is $\frac{1}{k}\big[y_2\psi'(y_2+c) - y_1\psi'(y_1+c)\big] > 0$ by Lemma~\ref{lem:psi}(ii), since $c \ge \mu \ge 1$. Hence $\rho_\mu$ is strictly decreasing on $[0,\infty)$ if $\mu < \theta+1$ (with $\rho_\mu(0) = 1$), and $\rho_\mu \equiv 1$ if $\mu = \theta+1$.
+
+\emph{$M_k$ increases stochastically.} Let $p_k(l) := \PP(M_k = l)$. For $0 \le l \le k$, with $y := k - l$ and $c := k\theta$, a direct computation gives $p_{k+1}(l)/p_k(l) = \lambda_k\,h(y)$, where $\lambda_k > 0$ does not depend on $l$ and $h(y) := \Gamma(y+c+\theta+1)/\big((y+1)\Gamma(y+c)\big)$. Since
+\[
+\frac{h(y+1)}{h(y)} = \frac{y+c+\theta+1}{y+c}\cdot\frac{y+1}{y+2} > 1
+\iff \theta y + \theta + 1 > c,
+\]
+the ratio $r(l) := p_{k+1}(l)/p_k(l)$ is quasi-convex on $\{0,\dots,k\}$, and $r(k+1) = +\infty$. Moreover $r(0) \le 1$: indeed $p_k(0) = \chi(k\theta)/\chi(k(\theta+1))$ with $\chi(x) := \Gamma(x+\mu)/\Gamma(x)$, and $\frac{d}{dk}\log p_k(0) = \frac{1}{k}\big[y_1(\psi(y_1+\mu)-\psi(y_1)) - y_2(\psi(y_2+\mu)-\psi(y_2))\big] \le 0$ by Lemma~\ref{lem:psi}(i). Hence $\{l : r(l) \le 1\} = \{0,\dots,l_0\}$ for some $l_0$: the difference $p_{k+1} - p_k$ changes sign exactly once, from $\le 0$ to $> 0$. As both are probability vectors, $\PP(M_{k+1} \ge l) \ge \PP(M_k \ge l)$ for all $l$, and therefore $\EE[\zeta^{M_{k+1}}] \le \EE[\zeta^{M_k}]$ for $\zeta \in [0,1]$. The case $k = 0$ is trivial since $M_0 = 0$.
+\end{proof}
+
+The proof of Lemma~\ref{lem:R} uses only that $G \sim \mathrm{Gamma}(\mu)$ with real $\mu \in [1, \theta+1]$. We shall use it in this form: for every real $\mu \in [1,\theta+1]$, $\rho_\mu$ is nonincreasing on $\{0,1,\dots\}$, strictly if $\mu < \theta+1$, and $M_{k,\mu} \sim \mathrm{BB}(k;\mu,k\theta)$ is stochastically nondecreasing in $k$, so that $G_{k,\mu}(z) := \EE[z^{M_{k,\mu}}]$ is nonincreasing in $k$ for $z \in [0,1]$.
+
+\section{Unimodality}\label{sec:unimodal}
+
+\subsection{The interpolating family and sampling without replacement}
+
+\begin{theorem}[Unimodality of the interpolating family]\label{thm:polya}
+For every $n \ge 1$ and every real $\theta > 0$, the map $k \mapsto J_k$ is strictly decreasing on $\{0,\dots,n-1\}$. Consequently $k \mapsto Q_k^{(n,\theta)}$ is strictly decreasing and then strictly increasing on $\{0,\dots,n\}$, with at most two (consecutive) minimizers.
+\end{theorem}
+
+\begin{proof}
+In~\eqref{eq:J-dec}, each $R_{i,\zeta}(k)$ is positive and nonincreasing in $k$, strictly for $i = 0$ (Lemma~\ref{lem:R}); each $L_{i,\zeta}(n-1-k)$ is positive and nonincreasing in $k$ (Lemma~\ref{lem:L}); and the mixing law does not depend on $k$. Hence $J_k$ is strictly decreasing, and by Lemma~\ref{lem:cell} the sign of $Q_{k+1} - Q_k$, which is that of $1 - J_k$, changes at most once, from negative to positive, and vanishes for at most one $k$.
+\end{proof}
+
+\begin{theorem}[Unimodality for all $(N,n)$]\label{thm:unimodal}
+For all integers $1 \le n < N$, the sequence $j \mapsto q_j(N,n)$, $j \in \{0,1,\dots,g\}$, is strictly decreasing up to its minimizer(s) and strictly increasing thereafter, with at most two consecutive minimizers.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:subseq}, $q_{j+1} - q_j = \sum_{k=ja}^{ja+a-1}(Q_{k+1} - Q_k)$ with $\theta = (N-n)/n > 0$. By Theorem~\ref{thm:polya}, all terms are negative for $k$ below the sign change of $(Q_{k+1}-Q_k)_k$ and positive above it, so the sign of $q_{j+1} - q_j$ changes at most once, and it vanishes for at most one $j$.
+\end{proof}
+
+\begin{remark}
+When $\theta$ is an integer, Lemma~\ref{lem:split} also holds with $\nu$ replaced by $\theta - 1$ and $\zeta \equiv 1$ (since then $Z \sim \mathrm{Gamma}(\nu+2)$ directly). For $\theta = 1$ ($N = 2n$) this gives $J_k = \frac{(k+1)(2k'+1)}{(2k+1)(k'+1)}$, which recovers Theorem~\ref{thm:sym}. Letting $\theta \to \infty$ yields the (weak) unimodality of $k \mapsto \PP(\Bin(n,k/n) \le k)$; its strict unimodality is due to Sun~\cite{Sun2021}.
+\end{remark}
+
+\subsection{\texorpdfstring{The branch $c > 0$ when $N/(nc)$ is an integer}{The branch c > 0 when N/(nc) is an integer}}
+
+\begin{theorem}[Unimodality for integer $\theta$]\label{thm:R-int}
+Let $\theta \ge 1$ be an integer, $n \ge 1$, $0 \le k \le n-1$ and $k' = n-1-k$. Then
+\begin{gather*}
+\widetilde{J}_k = \frac{1}{\theta}\sum_{s=1}^{\theta}\ \prod_{j=\theta-s+1}^{\theta}\frac{k\theta+j}{k(\theta+1)+j}\ \cdot\ \Lambda_s(k'),\\
+\Lambda_s(0) := 1,\qquad \Lambda_s(k') := \prod_{j=0}^{s-1}\frac{k'(\theta+1)+j}{k'\theta+j}\quad (k'\ge1).
+\end{gather*}
+Consequently $k \mapsto \widetilde{J}_k$ is strictly decreasing on $\{0,\dots,n-1\}$, and $k \mapsto R_k^{(n,\theta)}$ strictly decreases and then strictly increases on $\{0,\dots,n\}$, with at most two (consecutive) minimizers. For $\theta = 1$ and $n \ge 2$, $\widetilde{J}_k = 2(k+1)/(2k+1) > 1$ for $k \le n-2$, so $R_0^{(n,1)} > R_1^{(n,1)} > \dots > R_{n-1}^{(n,1)} < R_n^{(n,1)} = 1$.
+\end{theorem}
+
+\begin{proof}
+Since $\theta$ is an integer, $(\xi Z,(1-\xi)Z)$ has density $(s+t)^{\theta-1}e^{-s-t}/\theta!$ on $(0,\infty)^2$, which by the binomial formula equals $\frac{1}{\theta}\sum_{i=0}^{\theta-1}\frac{s^ie^{-s}}{i!}\cdot\frac{t^{\theta-1-i}e^{-t}}{(\theta-1-i)!}$. Thus $(\xi Z,(1-\xi)Z) \overset{d}{=} (G,G')$, where $I$ is uniform on $\{0,\dots,\theta-1\}$ and, given $I = i$, $G \sim \mathrm{Gamma}(i+1)$ and $G' \sim \mathrm{Gamma}(\theta-i)$ are independent. Given $I = i$, $A + G \sim \mathrm{Gamma}(k\theta+i+1)$ and $C_0 + G' \sim \mathrm{Gamma}(k'\theta+\theta-i)$, so that, with $s := \theta - i$,
+\begin{align*}
+\frac{\EE[(A+G)^k]}{\EE[(A+Z)^k]} &= \frac{(k\theta+\theta-s+1)_k}{(k\theta+\theta+1)_k} = \prod_{j=\theta-s+1}^{\theta}\frac{k\theta+j}{k(\theta+1)+j},\\
+\frac{\EE[(C_0+G')^{k'}]}{\EE[C_0^{k'}]} &= \frac{(k'\theta+s)_{k'}}{(k'\theta)_{k'}} = \Lambda_s(k'),
+\end{align*}
+which gives the formula. Each factor $(k\theta+j)/(k(\theta+1)+j)$ with $j \ge 1$ is positive and has derivative $-j/(k(\theta+1)+j)^2 < 0$ in $k$, and each product over $j$ is nonempty; so the first factor of every term is strictly decreasing in $k$. In $\Lambda_s(k')$ the factor $j = 0$ equals $(\theta+1)/\theta$ and each factor with $j \ge 1$ has derivative $j/(k'\theta+j)^2 > 0$ in $k'$; hence $\Lambda_s$ is nondecreasing on $\{1,2,\dots\}$, and $\Lambda_s(1) \ge (\theta+1)/\theta > 1 = \Lambda_s(0)$. So $\Lambda_s(n-1-k)$ is positive and nonincreasing in $k$, and $\widetilde{J}_k$ is strictly decreasing. The statements on $R^{(n,\theta)}$ follow from Lemma~\ref{lem:cell} with $\alpha = 0$ as in the proof of Theorem~\ref{thm:polya}. For $\theta = 1$ the sum has the single term $s = 1$, equal to $\frac{k+1}{2k+1}\cdot 2$ when $k' \ge 1$.
+\end{proof}
+
+\subsection{\texorpdfstring{The branch $c > 0$ when $\rho > 1$}{The branch c > 0 when rho > 1}}
+
+\begin{theorem}[The case $0 < \theta < 1$]\label{thm:R-sub}
+Let $0 < \theta < 1$ and $n \ge 2$. Then $\widetilde{J}_k > 1$ for $0 \le k \le n-2$; hence $R_0^{(n,\theta)} > R_1^{(n,\theta)} > \dots > R_{n-1}^{(n,\theta)} < R_n^{(n,\theta)} = 1$.
+\end{theorem}
+
+\begin{proof}
+Here $\nu = 0$, and Lemma~\ref{lem:split} gives $(\xi Z,(1-\xi)Z) \overset{d}{=} \zeta(G,G')$ with $\zeta \sim \mathrm{Beta}(\theta+1,1-\theta)$ and $G, G'$ independent standard exponential variables. Integrating out $A$ and $C_0$ given $\zeta$,
+\[
+\widetilde{J}_k = \EE_\zeta\Big[\frac{\EE[(A+\zeta G)^k]}{\EE[(A+Z)^k]}\cdot\frac{\EE[(C_0+\zeta G')^{k'}]}{\EE[C_0^{k'}]}\Big].
+\]
+By Lemma~\ref{lem:R} with $\mu = 1$, the first ratio is $\rho_1(k)\,G_{k,1}(\zeta)$. Expanding $(C_0 + \zeta G')^{k'}$ with $C_0 \sim \mathrm{Gamma}(k'\theta)$ and $\EE[G'^l] = l!$ gives $\EE[(C_0+\zeta G')^{k'}] = \sum_l\binom{k'}{l}(k'\theta)_{k'-l}\,l!\,\zeta^l = (k'\theta+1)_{k'}\,G_{k',1}(\zeta)$, and $(k'\theta+1)_{k'}/(k'\theta)_{k'} = (k'+k'\theta)/(k'\theta) = \Theta/\theta$; so the second ratio is $\frac{\Theta}{\theta}G_{k',1}(\zeta)$ for $k' \ge 1$.
+
+\emph{Limits.} Since $\rho_1(k) = \frac{\Gamma(k\theta+\theta+1)/\Gamma(k\theta+1)}{\Gamma(k\Theta+\theta+1)/\Gamma(k\Theta+1)} \to (\theta/\Theta)^\theta$ as $k \to \infty$ and $\rho_1$ is strictly decreasing (Lemma~\ref{lem:R}, $\mu = 1 < \theta+1$), we have $\rho_1(k) > (\theta/\Theta)^\theta$. For fixed $l$, $\PP(M_{r,1} = l) = \binom{r}{l}\,l!\,\frac{(r\theta)_{r-l}}{(r\theta+1)_r} = \binom{r}{l}\,l!\,\frac{r\theta\,\Gamma(r\Theta-l)}{\Gamma(r\Theta+1)} \to \frac{\theta}{\Theta}\Theta^{-l}$ as $r \to \infty$: $M_{r,1}$ converges in law to $\mathrm{Geom}(\theta/\Theta)$. As $M_{r,1}$ is stochastically nondecreasing in $r$, $\PP(M_{r,1} \ge l) \le \PP(\mathrm{Geom}(\theta/\Theta) \ge l)$ for all $l$, hence $G_{r,1}(\zeta) \ge \EE[\zeta^{\mathrm{Geom}(\theta/\Theta)}] = \theta/(\Theta - \zeta)$ for $\zeta \in [0,1]$.
+
+\emph{Conclusion.} For $k' \ge 1$,
+\[
+\widetilde{J}_k > \Big(\frac{\theta}{\Theta}\Big)^{\theta}\frac{\Theta}{\theta}\,\EE\Big[\frac{\theta^2}{(\Theta-\zeta)^2}\Big].
+\]
+With $\EE[\zeta^j] = (\theta+1)_j/(j+1)!$ and the binomial series,
+\begin{align*}
+\EE\big[(\Theta-\zeta)^{-2}\big]
+&= \Theta^{-2}\sum_{j\ge0}(j+1)\,\Theta^{-j}\,\EE[\zeta^j]
+ = \Theta^{-2}\sum_{j\ge0}\frac{(\theta+1)_j}{j!}\Theta^{-j}\\
+&= \Theta^{-2}\Big(1 - \frac1\Theta\Big)^{-\theta-1}
+ = \Theta^{\theta-1}\theta^{-\theta-1},
+\end{align*}
+and the lower bound equals $(\theta/\Theta)^{\theta-1}\theta^2\,\Theta^{\theta-1}\theta^{-\theta-1} = 1$. The statement on $R^{(n,\theta)}$ follows from Lemma~\ref{lem:cell} with $\alpha = 0$, and $R_{n-1}^{(n,\theta)} < 1$.
+\end{proof}
+
+\subsection{\texorpdfstring{The branch $c > 0$ for non-integer $\theta > 1$}{The branch c > 0 for non-integer theta > 1}}
+
+\begin{theorem}[The case of non-integer $\theta > 1$]\label{thm:R-real}
+Let $\theta > 1$ be real and not an integer, and $n \ge 1$. Then $k \mapsto \widetilde{J}_k$ is strictly decreasing on $\{0,\dots,n-1\}$; hence $k \mapsto R_k^{(n,\theta)}$ strictly decreases and then strictly increases on $\{0,\dots,n\}$, with at most two (consecutive) minimizers.
+\end{theorem}
+
+\begin{proof}
+Put $m := \lfloor\theta\rfloor \ge 1$ and $\beta := \theta - m \in (0,1)$, and for real $\mu \ge 1$ and $k' \ge 0$ let $\Lambda_\mu(k') := (k'\theta+\mu)_{k'}/(k'\theta)_{k'}$, with $\Lambda_\mu(0) := 1$.
+
+\emph{Step 1: a mixture formula.} The pair $(\xi Z,(1-\xi)Z)$ has density $(s+t)^{\theta-1}e^{-s-t}/\Gamma(\theta+1)$, and $(s+t)^{\theta-1} = (s+t)^\beta\sum_{i=0}^{m-1}\binom{m-1}{i}s^it^{m-1-i}$. For real $\mu \ge 1$, expanding $(A+s)^k$ gives
+\[
+s^{\mu-1}e^{-s}\,\EE[(A+s)^k] = \sum_{l=0}^k\binom kl(k\theta)_{k-l}\,s^{l+\mu-1}e^{-s} = \Gamma(\mu)\,(k\theta+\mu)_k\,\varphi_{k,\mu}(s),
+\]
+where $\varphi_{k,\mu}$ is the density of $X_{k,\mu}$, a variable whose law given $M_{k,\mu} = l$ is $\mathrm{Gamma}(l+\mu)$; indeed the weights $\binom kl(k\theta)_{k-l}(\mu)_l/(k\theta+\mu)_k$ are those of $\mathrm{BB}(k;\mu,k\theta)$. Likewise, as $C_0 \sim \mathrm{Gamma}(k'\theta)$, $t^{\mu'-1}e^{-t}\,\EE[(C_0+t)^{k'}] = \Gamma(\mu')\,(k'\theta+\mu')_{k'}\,\varphi_{k',\mu'}(t)$, with $Y_{k',\mu'}$ defined in the same way from $M_{k',\mu'}$. With $\mu := i+1$ and $\mu' := m-i$, both in $\{1,\dots,m\}$, and $X_{k,\mu}$, $Y_{k',\mu'}$ independent, we obtain
+\[
+\widetilde{J}_k = \frac{(m-1)!}{\Gamma(\theta+1)}\sum_{i=0}^{m-1}\rho_\mu(k)\,\Lambda_{\mu'}(k')\,\EE\big[(X_{k,\mu} + Y_{k',\mu'})^\beta\big].
+\]
+
+\emph{Step 2: Bernstein representation.} For $x \ge 0$, $x^\beta = \frac{\beta}{\Gamma(1-\beta)}\int_0^\infty(1 - e^{-\sigma x})\,\sigma^{-1-\beta}\,d\sigma$. Since $\EE[e^{-\sigma X_{k,\mu}}] = z^\mu G_{k,\mu}(z)$ with $z := 1/(1+\sigma)$, and similarly for $Y$, Tonelli's theorem gives
+\begin{align*}
+\widetilde{J}_k &= \frac{(m-1)!\,\beta}{\Gamma(\theta+1)\Gamma(1-\beta)}\sum_{i=0}^{m-1}\int_0^\infty I_i(k,\sigma)\,\sigma^{-1-\beta}\,d\sigma,\\
+I_i &:= \rho_\mu(k)\Lambda_{\mu'}(k')\big(1 - z^\mu G_{k,\mu}(z)\,z^{\mu'}G_{k',\mu'}(z)\big).
+\end{align*}
+
+\emph{Step 3: splitting.} By $1 - ab = (1-a) + a(1-b)$, $I_i = \mathcal{A}(k)\,\Lambda_{\mu'}(k') + \mathcal{B}(k)\,\mathcal{C}(k')$ with
+\begin{gather*}
+\mathcal{A}(k) := \rho_\mu(k)\big(1 - z^\mu G_{k,\mu}(z)\big),\qquad
+\mathcal{B}(k) := z^\mu\rho_\mu(k)\,G_{k,\mu}(z),\\
+\mathcal{C}(k') := \Lambda_{\mu'}(k')\big(1 - z^{\mu'}G_{k',\mu'}(z)\big),
+\end{gather*}
+all nonnegative. Since $\mu'$ is an integer, $\Lambda_{\mu'}(k') = \prod_{j=0}^{\mu'-1}\frac{k'\Theta+j}{k'\theta+j}$ for $k' \ge 1$, which is nondecreasing in $k'$ (the factor $j = 0$ is constant), and $\Lambda_{\mu'}(1) \ge \Theta/\theta > 1 = \Lambda_{\mu'}(0)$; as $G_{k',\mu'}(z)$ is nonincreasing in $k'$ (Lemma~\ref{lem:R}, $\mu' \le m < \theta+1$), $\mathcal{C}$ is nondecreasing in $k'$ (for $k' = 0$, $\mathcal{C}(0) = 1 - z^{\mu'} \le \mathcal{C}(1)$). Hence $\Lambda_{\mu'}(n-1-k)$ and $\mathcal{C}(n-1-k)$ are nonincreasing in $k$. By Lemma~\ref{lem:R}, $\mathcal{B}$ is strictly decreasing in $k$ for $z \in (0,1)$, since $\mu \le m < \theta + 1$.
+
+\emph{Step 4: the term $\mathcal{A}$.} From $1 - e^{-\sigma x} = \int_0^\sigma xe^{-ux}\,du$ and $\EE[X e^{-uX} \mid M_{k,\mu} = l] = (l+\mu)(1+u)^{-l-\mu-1}$,
+\[
+\mathcal{A}(k) = \int_0^\sigma (1+u)^{-\mu-1}\,\rho_\mu(k)\,\EE\big[(M_{k,\mu}+\mu)(1+u)^{-M_{k,\mu}}\big]\,du.
+\]
+Since $(l+\mu)(\mu)_l = \mu(\mu+1)_l$, we have $(l+\mu)\PP(M_{k,\mu} = l) = \mu\frac{(k\theta+\mu+1)_k}{(k\theta+\mu)_k}\PP(M_{k,\mu+1} = l)$, and $\rho_\mu(k)\frac{(k\theta+\mu+1)_k}{(k\theta+\mu)_k} = \rho_{\mu+1}(k)$. Hence
+\[
+\mathcal{A}(k) = \mu\int_0^\sigma(1+u)^{-\mu-1}\,\rho_{\mu+1}(k)\,G_{k,\mu+1}\big((1+u)^{-1}\big)\,du.
+\]
+As $\theta$ is not an integer, $\mu + 1 \le m + 1 < \theta + 1$, and Lemma~\ref{lem:R} shows that $\rho_{\mu+1}(k)G_{k,\mu+1}(w)$ is strictly decreasing in $k$ for $w \in (0,1)$; so $\mathcal{A}$ is strictly decreasing in $k$.
+
+Thus each $I_i(k,\sigma)$, $\sigma > 0$, is strictly decreasing in $k$, and so is $\widetilde{J}_k$. The statement on $R^{(n,\theta)}$ follows from Lemma~\ref{lem:cell} with $\alpha = 0$, as in the proof of Theorem~\ref{thm:polya}.
+\end{proof}
+
+Theorems~\ref{thm:R-int}, \ref{thm:R-sub} and~\ref{thm:R-real} prove parts~(i) and~(iii) of Theorem~\ref{thm:main} for $c > 0$: for $\theta \ge 1$ the sequence is unimodal, and for $\theta \le 1$ it is strictly decreasing up to $n-1$.
+
+\section{Reduction to Two Inequalities}\label{sec:large-n}
+
+In this section $\theta \ge 1$ is real, $\Theta = \theta + 1$, and $\kappa = n(1+2\theta)/(3(1+\theta))$. For $\theta = b/a$ and $n = ga$ one has $\kappa = a\tau$, with $\tau$ as in~\eqref{eq:tau}.
+
+\begin{proposition}[Reduction to two inequalities]\label{prop:K}
+Suppose that $J_k > 1$ for every integer $k \le \kappa - 1$ and $J_k < 1$ for every integer $k \ge \kappa$; by Theorem~\ref{thm:polya} it suffices to check $k = \lfloor\kappa\rfloor - 1$ and $k = \lceil\kappa\rceil$. Then, for $\theta = b/a$ and $n = ga$, the sequence $q$ is strictly decreasing on $\{0,\dots,\lfloor\tau\rfloor\}$ and strictly increasing on $\{\lceil\tau\rceil,\dots,g\}$. In particular, every global minimizer satisfies $j^\star \in \{\lfloor\tau\rfloor,\lceil\tau\rceil\}$, and $j^\star = \tau$ is the unique minimizer when $\tau \in \mathbb{Z}$.
+\end{proposition}
+
+\begin{proof}
+In $q_{j+1} - q_j = \sum_{k=ja}^{ja+a-1}(Q_{k+1}-Q_k)$, all terms are negative if $(j+1)a \le \kappa$, i.e., $j + 1 \le \tau$, and all are positive if $ja \ge \kappa$, i.e., $j \ge \tau$ (Lemma~\ref{lem:cell}).
+\end{proof}
+
+\paragraph{A tilted representation.} With $A$, $C$ as in Lemma~\ref{lem:cell}, put $a_k(y) := \EE(A+y)^k/\EE A^k$ and $c_{k'}(y) := \EE(C+y)^{k'}/\EE C^{k'}$. Expanding the powers,
+\[
+a_k(\Theta u) = e^{u}\,\EE[\pi_L(k)],
+\qquad
+c_{k'}(\Theta u) = e^{u}\,\EE[\sigma_L(k')],
+\qquad L \sim \mathrm{Poisson}(u),
+\]
+where $\pi_l(k) := \prod_{r<l}\frac{\Theta(k-r)}{\Theta k-r-1}$ and $\sigma_l(k') := \prod_{r<l}\frac{\Theta(k'-r)}{\Theta k'-r}$ (both vanish when $l$ exceeds $k$, resp.\ $k'$). Write $\hat a_k(u) := \EE\pi_L(k)$ and $\hat c_{k'}(u) := \EE\sigma_L(k')$. Every factor of $\sigma_l$ is at most $1$; every factor of $\pi_l$ with $r \ge 1$ is at most $1$ (because $\theta r \ge 1$), and the factor $r = 0$ equals $\frac{\Theta k}{\Theta k - 1} \le 2$. Hence $0 \le \hat c_{k'} \le 1$ and $0 \le \hat a_k \le 2$. Absorbing $e^{Z/\Theta}$ into the density of $Z \sim \mathrm{Gamma}(\theta+1)$ yields the exact formula
+\begin{equation}\label{eq:tilt}
+J_k = \frac{\EE\big[\hat a_k(\xi W)\,\hat c_{k'}((1-\xi)W)\big]}{\EE\big[\hat a_k(W)\big]},
+\end{equation}
+where $W$ has the gamma law with shape $\theta+1$ and rate $\theta$, and $\xi \sim \mathrm{Uniform}[0,1]$ is independent of $W$.
+
+\begin{remark}[The second-order expansion; not used in the proofs]\label{rem:expansion}
+This remark is a guide to Section~\ref{sec:explicit}, which is its rigorous version for $n\ge201$; we do not prove the uniformity claimed here. Expanding $\hat a_k$ and $\hat c_{k'}$ to second order in $1/k$ and $1/k'$ in~\eqref{eq:tilt}, with remainders bounded uniformly in $\theta\ge1$, one finds that the first-order terms cancel at $k=\kappa$, and that for $k=\kappa+\delta$, $\delta\in[-2,1]$,
+\[
+J_k - 1 = \frac{c(\delta)}{n^2} + O(n^{-3}),
+\qquad
+c(\delta) := -\frac{3(\theta+1)^3\,(30\theta\delta + 17\theta - 2)}{20\,\theta^2(\theta+2)(2\theta+1)},
+\]
+uniformly in $\theta\ge1$. Since $c(-1)>0>c(0)$, this gives the two inequalities of Proposition~\ref{prop:K} for $n\ge n_0$, with a non-explicit $n_0$. We do not use this argument: Section~\ref{sec:explicit} proves the inequalities for every $n\ge201$ with explicit error terms, along the same lines. The zero $\delta_0=-\frac12-\frac{\theta-1}{15\theta}$ of $c$ is the second-order shift of the crossing point of $k\mapsto Q_{k+1}-Q_k$.
+\end{remark}
+
+\section{\texorpdfstring{An Explicit Threshold: Localization for All $n \ge 201$}{An Explicit Threshold: Localization for All n >= 201}}\label{sec:explicit}
+
+In this section we prove the two inequalities of Proposition~\ref{prop:K} for every $n \ge 201$. We follow the expansion of $J_k$ around $k = \kappa$ outlined in Remark~\ref{rem:expansion}, replacing every error term by an explicit inequality. The final step reduces to checking the positivity of two polynomials of fixed degree in three variables on a box, which we certify by their Bernstein coefficients in exact rational arithmetic.
+
+Throughout this section, $\theta \ge 1$ is real, $\Theta = \theta + 1$, $\lambda := 1/\theta \in (0,1]$, $n \ge 3$, $0 \le k \le n-1$, $k' = n-1-k$, and $\kappa = n(1+2\theta)/(3(1+\theta))$ as in Section~\ref{sec:large-n}. To avoid clashes with the global parameters $(a,b,P,Q_k,\tau)$ we set
+\[
+u_k := \frac{1}{k}, \qquad u_{k'} := \frac{1}{k'}, \qquad p_\theta := \frac{\theta}{\Theta}, \qquad q_\theta := \frac{1}{\Theta} = 1 - p_\theta, \qquad \mu := \frac{1}{n},
+\]
+and we use the polynomials $\pi_l(k)$, $\sigma_l(k')$ of the tilted representation~\eqref{eq:tilt} together with
+\[
+p(s) := \frac{(\Theta)_s}{s!\,\Theta^{s}}, \qquad s \ge 0 .
+\]
+
+\subsection{\texorpdfstring{The discrete form of $J_k$}{The discrete form of J}}\label{subsec:disc}
+
+\begin{lemma}[Discrete form]\label{lem:disc}
+For every $\theta \ge 1$ and $1 \le k \le n-1$,
+\[
+J_k = \frac{\displaystyle\sum_{s=0}^{k+k'} \frac{p(s)}{s+1}\sum_{l=0}^{s}\pi_l(k)\,\sigma_{s-l}(k')}{\displaystyle\sum_{s=0}^{k} p(s)\,\pi_s(k)} .
+\]
+Moreover $q_s := p(s)\pi_s(k)/\Delta$, $0 \le s \le k$, where $\Delta := \sum_{t=0}^{k} p(t)\pi_t(k) = (k\theta+\theta+1)_k/(k\theta)_k$, is the law $\mathrm{BB}(k;\theta+1,k\theta)$.
+\end{lemma}
+
+\begin{proof}
+In~\eqref{eq:tilt}, $\hat a_k(u) = \sum_l e^{-u}\frac{u^l}{l!}\pi_l(k)$ and $\hat c_{k'}(u) = \sum_m e^{-u}\frac{u^m}{m!}\sigma_m(k')$. Since $\int_0^1 \xi^l(1-\xi)^m\,d\xi = \frac{l!\,m!}{(l+m+1)!}$ and $\EE[e^{-W}W^{s}] = (\theta/\Theta)^{\Theta}\,(\Theta)_s\Theta^{-s}$ for $W$ gamma with shape $\Theta$ and rate $\theta$, the numerator of~\eqref{eq:tilt} equals $(\theta/\Theta)^{\Theta}\sum_{s}\frac{p(s)}{s+1}\sum_{l+m=s}\pi_l(k)\sigma_m(k')$ and the denominator equals $(\theta/\Theta)^{\Theta}\sum_s p(s)\pi_s(k)$. Next, $\pi_s(k)\Theta^{-s} = \prod_{r<s}\frac{k-r}{\Theta k-r-1}$ and $\Theta k - 1 = k\theta + k - 1$, so $p(s)\pi_s(k) = \binom{k}{s}(\Theta)_s(k\theta)_{k-s}/(k\theta)_k$, which is $\PP(\mathrm{BB}(k;\Theta,k\theta) = s)\cdot(k\theta+\Theta)_k/(k\theta)_k$.
+\end{proof}
+
+For $0 \le l \le s \le \min(k,k')$ put
+\[
+z_{s,l} := \log\frac{\pi_l(k)\,\sigma_{s-l}(k')}{\pi_s(k)} = \sum_{r=l}^{s-1}\alpha_r - \sum_{r=0}^{s-l-1}\beta_r,
+\qquad
+\alpha_r := \log\frac{\Theta k - r - 1}{\Theta(k-r)},
+\quad
+\beta_r := \log\frac{\Theta k' - r}{\Theta(k'-r)} ,
+\]
+and let $\EE_l$ denote the average over $l$ uniform in $\{0,\dots,s\}$.
+
+\begin{lemma}[Cut-off]\label{lem:cut}
+Let $0 \le s_0 \le \min(k,k')$. Then
+\[
+\sum_{s \le s_0} q_s\,\EE_l\big(e^{z_{s,l}} - 1\big) - \sum_{s_0 < s \le k} q_s
+\;\le\; J_k - 1 \;\le\;
+\sum_{s \le s_0} q_s\,\EE_l\big(e^{z_{s,l}} - 1\big) + \frac{\Theta k}{\Theta k - 1}\cdot\frac{1}{\Delta}\sum_{s > s_0} p(s).
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:disc} and $\sum_s q_s = 1$,
+\[
+J_k - 1 = \sum_{s \le k} q_s\Big(\frac{1}{s+1}\sum_{l=0}^{s}\frac{\pi_l(k)\sigma_{s-l}(k')}{\pi_s(k)} - 1\Big) + \frac{1}{\Delta}\sum_{s > k}\frac{p(s)}{s+1}\sum_{l=0}^{s}\pi_l(k)\sigma_{s-l}(k').
+\]
+All terms are nonnegative except the $-1$'s, which gives the lower bound. For the upper bound, drop the terms $-q_s$ with $s_0 < s \le k$ and use $0 \le \sigma_m(k') \le 1$ and $0 \le \pi_l(k) \le \frac{\Theta k}{\Theta k - 1}$ (each factor of $\sigma_m$ is at most $1$, and each factor of $\pi_l$ with $r \ge 1$ is at most $1$ because $\theta r \ge 1$).
+\end{proof}
+
+\subsection{Elementary bounds for the logarithms}\label{subsec:logbounds}
+
+Write
+\[
+t_1 := \frac{r}{k} = r u_k, \quad t_2 := \frac{r}{k'} = r u_{k'}, \quad
+A_r := \frac{\theta r - 1}{\Theta k} = (p_\theta r - q_\theta) u_k, \quad
+B_r := \frac{\theta r}{\Theta k'} = p_\theta r u_{k'},
+\]
+so that
+\[
+\alpha_r = \log\Big(1 + \frac{A_r}{1-t_1}\Big),
+\quad
+\beta_r = \log\Big(1 + \frac{B_r}{1-t_2}\Big).
+\]
+Note that $B_r \ge 0$, that $A_r \ge 0$ for $r \ge 1$, and that $A_0 = -1/(\Theta k) \in (-\frac{1}{2k}, 0)$.
+
+\begin{lemma}[Polynomial bounds]\label{lem:logbounds}
+Let $0 < \varrho_1, \varrho_2 < 1$ and $0 \le r$ with $t_1 \le \varrho_1$ and $t_2 \le \varrho_2$. Put
+\[
+c_3(\varrho) := \frac{\big(1+\varrho+\varrho^2+\frac{\varrho^3}{1-\varrho}\big)^2 - 1 - 2\varrho}{\varrho^2},
+\qquad
+c_4(\varrho) := \frac{(1-\varrho)^{-3} - 1}{\varrho}.
+\]
+Then, provided $k \ge 4$ and $\varrho_1 \ge \frac{1}{20}$,
+\begin{align*}
+\alpha_r &\ge \ell^-_r := A_r(1+t_1+t_1^2+t_1^3) - \tfrac12A_r^2\big(1+2t_1+c_3(\varrho_1)t_1^2\big) + \tfrac13A_r^3 - \frac{A_r^4}{4(1-\varrho_1)^4},\\
+\alpha_r &\le \ell^+_r := A_r\Big(1+t_1+t_1^2+\frac{t_1^3}{1-\varrho_1}\Big) - \tfrac12A_r^2(1+2t_1) + \tfrac13A_r^3\big(1+c_4(\varrho_1)t_1\big),\\
+\beta_r &\le m^+_r := B_r\Big(1+t_2+t_2^2+\frac{t_2^3}{1-\varrho_2}\Big) - \tfrac12B_r^2(1+2t_2) + \tfrac13B_r^3\big(1+c_4(\varrho_2)t_2\big),\\
+\beta_r &\ge m^-_r := B_r(1+t_2+t_2^2+t_2^3) - \tfrac12B_r^2\big(1+2t_2+c_3(\varrho_2)t_2^2\big) + \tfrac13B_r^3 - \frac{B_r^4}{4(1-\varrho_2)^4}.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+For $0 \le t \le \varrho < 1$ we have $\frac{1}{1-t} = 1 + t + t^2 + \frac{t^3}{1-t}$, hence $1 + t + t^2 + t^3 \le \frac{1}{1-t} \le 1 + t + t^2 + \frac{t^3}{1-\varrho}$. Squaring the upper bound gives $(1-t)^{-2} \le 1 + 2t + t^2 g(t)$, where $g$ is a polynomial with nonnegative coefficients, so $g(t) \le g(\varrho) = c_3(\varrho)$. The tangent at $0$ of the convex function $(1-t)^{-2}$ gives $(1-t)^{-2} \ge 1 + 2t$, and its chord on $[0,\varrho]$ gives $(1-t)^{-3} \le 1 + c_4(\varrho)t$. Finally $(1-t)^{-4} \le (1-\varrho)^{-4}$. (In the certificates, $c_3$ and $c_4$ are rounded up to three decimals, which preserves all inequalities.)
+
+For $T \ge 0$,
+\[
+T - \frac{T^2}{2} + \frac{T^3}{3} - \frac{T^4}{4} \le \log(1+T) \le T - \frac{T^2}{2} + \frac{T^3}{3},
+\]
+since the derivatives of the differences are $\frac{T^4}{1+T} \ge 0$ and $-\frac{T^3}{1+T} \le 0$. Apply this to $T = A_r/(1-t_1) \ge 0$ ($r \ge 1$) and to $T = B_r/(1-t_2) \ge 0$, and bound each power $T^j$ separately, in the direction required by its sign, by the bounds above on $(1-t_1)^{-j}$ (resp.\ $(1-t_2)^{-j}$).
+
+For $r = 0$ we have $t_1 = 0$ and $T = A_0 \in (-\frac{1}{2k}, 0)$. Then $\log(1+T) - (T - \frac{T^2}{2} + \frac{T^3}{3}) = -\sum_{j \ge 4}|T|^j/j \le 0$, which is the upper bound, and $\sum_{j \ge 4}|T|^j/j \le \frac{|T|^4}{4(1-|T|)} \le \frac{|T|^4}{4(1-\varrho_1)^4}$, because $|T| \le \frac18$ for $k \ge 4$ and $(1-\varrho_1)^4 \le \frac78$ for $\varrho_1 \ge \frac{1}{20}$. This is the lower bound.
+\end{proof}
+
+Summing Lemma~\ref{lem:logbounds} over $r$ gives explicit polynomials in $(s,l)$,
+\[
+w^-_{s,l} := \sum_{r=l}^{s-1}\ell^-_r - \sum_{r=0}^{s-l-1}m^+_r \;\le\; z_{s,l} \;\le\; w^+_{s,l} := \sum_{r=l}^{s-1}\ell^+_r - \sum_{r=0}^{s-l-1}m^-_r ,
+\]
+valid as soon as $s \le s_0$ with $s_0 \le \varrho_1 k$ and $s_0 \le \varrho_2 k'$. Their coefficients are polynomials in $(u_k, u_{k'}, p_\theta, q_\theta)$, since $A_r = (p_\theta r - q_\theta) u_k$ and $B_r = p_\theta r u_{k'}$; the sums over $r$ are evaluated by Faulhaber's formulas. We take $(\varrho_1,\varrho_2)=(\frac{11}{20},\frac12)$ on the left and $(\frac{3}{10},\frac{31}{50})$ on the right (Lemma~\ref{lem:tail-const} shows that these ranges hold), with the constants rounded up to $c_3(\frac{11}{20})\le 9.383$, $c_4(\frac12)\le14$, $c_4(\frac3{10})\le 6.385$ and $c_3(\frac{31}{50})\le12.189$.
+
+\subsection{The two main terms}\label{subsec:main-terms}
+
+Let $T_3(w) := 1 + w + \frac{w^2}{2} + \frac{w^3}{6}$. Since $e^w \ge T_3(w)$ for every real $w$ (Taylor's formula with Lagrange remainder) and $T_3$ is increasing ($T_3'(w) = 1 + w + \frac{w^2}{2} > 0$),
+\begin{equation}\label{eq:T3}
+e^{z} \ge T_3(w^-) \quad\text{if } z \ge w^-,
+\qquad
+e^{z} \le T_3(w^+) + \frac{z^4}{24}e^{z_+} \quad\text{if } z \le w^+ .
+\end{equation}
+Define the two \emph{main terms}
+\[
+M^-_k := \EE_s\,\EE_l\big[T_3(w^-_{s,l}) - 1\big],
+\qquad
+M^+_k := \EE_s\,\EE_l\big[T_3(w^+_{s,l}) - 1\big],
+\qquad s \sim \mathrm{BB}(k;\theta+1,k\theta),
+\]
+where the polynomials $w^\pm_{s,l}$ are used for \emph{all} $0 \le l \le s \le k$. Since $\EE_l$ maps a polynomial in $(s,l)$ to a polynomial in $s$, $M^\pm_k$ is a linear combination of factorial moments of $\mathrm{BB}(k;\theta+1,k\theta)$, which are
+\begin{equation}\label{eq:BB-moments}
+\EE\big[s(s-1)\cdots(s-i+1)\big] = \frac{k(k-1)\cdots(k-i+1)\,(\theta+1)_i}{(k\theta+\theta+1)_i}
+= \prod_{t=0}^{i-1}\frac{(1-t u_k)\big(1+(1+t)\lambda\big)}{1 + u_k\big(1+(1+t)\lambda\big)} .
+\end{equation}
+Hence $M^\pm_k$ is an explicit rational function of $(u_k, u_{k'}, \lambda)$, with a denominator that is a product of the positive factors $1 + u_k(1+(1+t)\lambda)$ and powers of $1+\lambda$.
+
+\subsection{Tails}\label{subsec:tails}
+
+\begin{lemma}[Comparison with a negative binomial law]\label{lem:NB}
+Let $f \colon \mathbb{N} \to [0,\infty)$ be nondecreasing, $k \ge 51$ and $s_0 \ge 0$. Then
+\[
+\sum_{s > s_0} q_s f(s) \le 4.04\sum_{s > s_0}\frac{s+1}{2^{s+2}}\,f(s),
+\qquad
+\frac{\Theta k}{\Theta k - 1}\cdot\frac{1}{\Delta}\sum_{s > s_0}p(s)f(s) \le 4.04\sum_{s > s_0}\frac{s+1}{2^{s+2}}\,f(s).
+\]
+\end{lemma}
+
+\begin{proof}
+We have $\Delta \ge p(0)\pi_0(k) = 1$ and $\pi_s(k) \le \frac{\Theta k}{\Theta k-1} \le \frac{2k}{2k-1} \le 1.01$, so both left-hand sides are at most $1.01\sum_{s>s_0}p(s)f(s)$. Now $p(s)(\theta/\Theta)^{\Theta}$ is the law $\mathrm{NB}(\Theta, 1/\Theta)$ of the number of failures before the $\Theta$-th success with success probability $\theta/\Theta$, and $(\Theta/\theta)^{\Theta} = (1+\lambda)^{1+1/\lambda} \le 4$ for $\lambda \in (0,1]$, since $\lambda\mapsto(1+1/\lambda)\log(1+\lambda)$ is increasing and equals $\log 4$ at $\lambda=1$. For $\theta_1<\theta_2$, with $\Theta_i=\theta_i+1$, the ratio of consecutive-term ratios of the probability functions of $\mathrm{NB}(\Theta_1,1/\Theta_1)$ and $\mathrm{NB}(\Theta_2,1/\Theta_2)$ is $\frac{\Theta_1+s}{\Theta_2+s}\cdot\frac{\Theta_2}{\Theta_1}>1$, so the ratio of the probability functions is monotone in $s$, so this family decreases stochastically as $\theta$ increases; hence, $f$ being nondecreasing, the tail sum is maximal at $\theta = 1$, where the law is $\mathrm{NB}(2,\frac12)$ with probability function $(s+1)2^{-s-2}$.
+\end{proof}
+
+\begin{lemma}[Tail constants]\label{lem:tail-const}
+Let $n \ge 201$.
+\begin{enumerate}
+\item[(L)] For $k = \lfloor\kappa\rfloor - 1$ and $s_0 = \lfloor k'/2\rfloor$,
+\[
+\sum_{s_0 < s \le k} q_s\Big(1 + \big|\EE_l\big[T_3(w^-_{s,l})\big] - 1\big|\Big) \le C_L\Big(\frac{201}{n}\Big)^{3},
+\qquad C_L := 4.467781\cdot 10^{-6}.
+\]
+\item[(R)] For $k = \lceil\kappa\rceil$ and $s_0 = \lfloor 3k/10\rfloor$,
+\[
+\sum_{s > s_0} q_s\big|\EE_l\big[T_3(w^+_{s,l})\big] - 1\big| + \frac{\Theta k}{\Theta k - 1}\cdot\frac{1}{\Delta}\sum_{s > s_0}p(s) \le C_R\Big(\frac{201}{n}\Big)^{3},
+\qquad C_R := 2.2887\cdot 10^{-5}.
+\]
+\end{enumerate}
+Both constants are upper bounds of the exact values, rounded up. Note that the proof of Theorem~\ref{thm:explicit} uses the average $\EE_l$ appearing in~\eqref{eq:T3}, rather than the maximum over $l$.
+\end{lemma}
+
+\begin{proof}
+\emph{Ranges.} On the left, $k \ge \kappa - 2 \ge n/2 - 2$, so $k \ge 99$; $k' \ge n - \kappa > n/3$, so $k' \ge 67$; and $k'/k \le (n+2)/(n-4) \le 1.1$. Hence $r < s_0$ gives $t_2 \le \frac12$ and $t_1 \le \frac{11}{20}$, and $s_0 \ge \lfloor n/6\rfloor \ge 33$. On the right, $k \ge n/2$, so $k \ge 101$; $k \le \lceil 2n/3\rceil$, so $k' \ge (n-5)/3 \ge 66$; $k'\le k$; and $k/k' \le 2.061$. The last bound uses that $k$ and $k'$ are integers (the bounds $k \le (2n+2)/3$ and $k' \ge (n-5)/3$ alone give only $2.0612$ at $n = 201$): writing $n = 3m + r$ with $r \in \{0,1,2\}$ and $m \ge 67$, we have $k \le \lceil 2n/3\rceil = 2m + r$ and $k' = n - 1 - k \ge m - 1$, so $k/k' \le (2m+2)/(m-1) \le 136/66 < 2.061$. Hence $r < s_0$ gives $t_1 \le \frac{3}{10}$ and $t_2 < 0.3\cdot 2.061 < \frac{31}{50}$, and $s_0 \ge \lfloor 0.15n\rfloor \ge 30$.
+
+\emph{Domination.} Replace every coefficient of the polynomial $\EE_l[T_3(w^\mp_{s,l})] - 1$ in $(s,u_k,u_{k'},p_\theta,q_\theta)$ by its absolute value and evaluate it at $p_\theta = 1$, $q_\theta = \frac12$ and the largest values of $u_k = 1/k$, $u_{k'} = 1/k'$ allowed above. This gives a polynomial $\bar K(s)$ with nonnegative coefficients, of degree $15$ in $s$, that dominates the summands. By Lemma~\ref{lem:NB}, the left-hand side of (L) is at most $4.04\,T(s_0)$, where $T(m) := \sum_{s > m}(s+1)2^{-s-2}\big(\bar K(s) + 1\big)$; the same holds on the right with the corresponding $\bar K$.
+
+\emph{Decay in $n$.} Since $\bar K$ has degree $15$ and nonnegative coefficients, the ratio of two consecutive terms of $T$ is at most $\frac{s+2}{2(s+1)}\big(\frac{s+1}{s}\big)^{15}$, which is at most $0.7945$ for $s \ge 34$ (its value at $s = 34$ is $0.79440\ldots$) and at most $0.8302$ for $s \ge 31$. Hence $T(m) \le T(m_0)\,\gamma^{m-m_0}$ with $(m_0,\gamma) = (33, 0.7945)$ on the left and $(30, 0.8302)$ on the right. Since $\gamma \le \big(\frac{m+1}{m+2}\big)^3$ for all $m \ge m_0$, induction gives $T(m) \le T(m_0)\big(\frac{m_0+1}{m+1}\big)^3$ for $m \ge m_0$. On the left, $n \le 6(s_0+1)$, so $\big(\frac{34}{s_0+1}\big)^3 \le \big(\frac{204}{n}\big)^3 = \big(\frac{204}{201}\big)^3\big(\frac{201}{n}\big)^3$. On the right, $s_0 + 1 \ge 0.15n$, so $\big(\frac{31}{s_0+1}\big)^3 \le \big(\frac{31}{30.15}\big)^3\big(\frac{201}{n}\big)^3$.
+
+\emph{Exact evaluation.} $T(m_0)$ is computed in exact rational arithmetic, as a finite sum up to $s = 300$ plus a geometric bound on the rest. This gives the stated values of $C_L$ and $C_R$.
+\end{proof}
+
+\subsection{The quartic remainder on the right}\label{subsec:quartic}
+
+On the right, \eqref{eq:T3} leaves the term $\frac{1}{24}\EE_s\EE_l[z^4e^{z_+}]$ over $s \le s_0 = \lfloor 3k/10\rfloor$. We bound it as follows.
+\begin{enumerate}
+\item \emph{$z_+ \le 0.145\,p_\theta s$.} We have $\alpha_r \le A_r/(1-t_1) \le p_\theta r u_k/(1-\varrho_1)$, and $\beta_r \ge \log(1+B_r) \ge B_r(1 - B_r/2) \ge 0.69\,B_r$ because $B_r \le 0.62 p_\theta$. With $j := s-l$ and $u_{k'} \ge u_k$,
+\[
+z_{s,l} \le p_\theta u_k\,\frac{j}{2}\Big[\frac{2s-j}{0.7} - 0.69\,j\Big] \le 0.4817\,p_\theta u_k s^2,
+\]
+where we used $\sum_{r=l}^{s-1}r=\frac{j(2s-j-1)}2$ and $\sum_{r<j}r=\frac{j(j-1)}2$ and dropped the resulting term $\frac{p_\theta u_k j}{2}(0.69-\frac1{0.7})\le0$; the maximum over $j$ is $(2/0.7)^2/\big(8(1/0.7 + 0.69)\big)$. Since $s u_k \le 0.3$, $z_+ \le 0.14451\,p_\theta s$.
+\item \emph{$|z_{s,l}| \le W_1(s) + V_2(s)$.} Here $W_1(s) := p_\theta s^2\big(\frac{u_{k'}}2 - \frac{u_k}4\big) + q_\theta s u_k$ bounds the first-order part (a quadratic in $j$, using $u_{k'} \ge u_k$), and $V_2$ is obtained by summing over $r < s$ the bounds $|\alpha_r - A_r| \le A_r t_1\big(1 + \frac{t_1}{1-\varrho_1}\big) + \frac12A_r^2\big(1 + \frac{t_1}{1-\varrho_1}\big)^2$ ($r \ge 1$), $|\alpha_0 - A_0| \le 0.51\,q_\theta^2 u_k^2$, and $|\beta_r - B_r| \le B_r t_2\big(1 + \frac{t_2}{1-\varrho_2}\big) + \frac12B_r^2\big(1 + \frac{t_2}{1-\varrho_2}\big)^2$. In $V_2$, each $A_r$ is replaced by its upper bound $p_\theta r u_k$, so that all coefficients of $V_2$ are nonnegative.
+\item \emph{Exponential moments.} With $\gamma := 0.145 p_\theta$, $e^{\gamma s} = \sum_{m \ge 0}\frac{(e^{\gamma}-1)^m}{m!}\,s(s-1)\cdots(s-m+1)$, $e^{\gamma} - 1 \le p_\theta(0.145 + 0.0122 p_\theta)$, and $\EE[s(s-1)\cdots(s-i+1)] \le \prod_{t<i}(1 + (1+t)\lambda) \le (i+1)!$ by~\eqref{eq:BB-moments}. The series is truncated at $m = 15$; its remainder is computed exactly as an expectation under $\mathrm{NB}(2,\frac12)$ minus its truncated part, with $e^{0.145} - 1 \le 0.15605$, and a geometric bound on the rest.
+\end{enumerate}
+\emph{Why upper bounds of the moments may be used.} Write $s^{\underline{i}} := s(s-1)\cdots(s-i+1)$. The polynomial $W_1$ has nonnegative coefficients in the basis $(s^{\underline{i}})_i$, because $s^2 = s^{\underline{2}} + s$ and $\frac{u_{k'}}2 - \frac{u_k}4 \ge 0$ (as $u_{k'} \ge u_k/2$); so has $V_2$, because $\sum_{r<s} r^{\underline{i}} = s^{\underline{i+1}}/(i+1)$; and products of the $s^{\underline{i}}$ are nonnegative combinations of them. Hence $(W_1 + V_2)^4 e^{\gamma s}$ is a nonnegative combination of the functions $s^{\underline{i}}(1+w)^s$ with $w = e^{\gamma} - 1 \ge 0$, and in its expectation each $\EE[s^{\underline{i}}(1+w)^s]$, or the tail of this expectation, may be replaced by any upper bound. The bounds used are rounded up from the exact values, which are given in closed form, under $\mathrm{NB}(2,\frac12)$, by
+\[
+\EE\big[s^{\underline{i}}(1+w)^s\big] = \frac{(i+1)!\,(1+w)^i}{(1-w)^{i+2}}, \qquad 0 \le w < 1,
+\]
+which follows by differentiating $\EE[v^s] = (2-v)^{-2}$ $i$ times.
+
+This gives an explicit upper bound $\mathcal{Q}_4$ for the quartic term: a polynomial in $(u_k, u_{k'}, \lambda)$ with rational coefficients plus explicit rational constants.
+
+\subsection{The certificates and the theorem}\label{subsec:cert}
+
+On the left, put $k = \kappa - 1 - t$ with $t \in [0,1]$, which covers $k = \lfloor\kappa\rfloor - 1$; on the right, put $k = \kappa + t$ with $t \in [0,1]$, which covers $k = \lceil\kappa\rceil$. With $\mu := 1/n$, one has $k' = n - 1 - k$, $u_k = 3\mu(1+\lambda)/D_k$ and $u_{k'} = 3\mu(1+\lambda)/D_{k'}$, where $(D_k, D_{k'}) = \big((2+\lambda) - 3\mu(1+\lambda)(1+t),\ (1+2\lambda) + 3\mu(1+\lambda)t\big)$ on the left and $\big((2+\lambda) + 3\mu(1+\lambda)t,\ (1+2\lambda) - 3\mu(1+\lambda)(1+t)\big)$ on the right. All these denominators are positive for $\mu \le \frac{1}{201}$, $\lambda, t \in [0,1]$.
+
+\begin{proposition}[Certificates]\label{prop:cert}
+Multiply $M^-_k - C_L(201\mu)^3$ (left) and $-\big(M^+_k + \mathcal{Q}_4 + C_R(201\mu)^3\big)$ (right) by their positive denominators, and substitute the parametrization above. This gives two polynomials $F_L(\mu,\lambda,t)$ and $F_R(\mu,\lambda,t)$ with rational coefficients. Both are divisible by $\mu^2$. Let $G_L(u,\lambda,t)$ and $G_R(u,\lambda,t)$ be $F_L/\mu^2$ and $F_R/\mu^2$ written in the variable $u := 201\mu \in [0,1]$; they have degrees $(39,65,38)$ and $(48,124,47)$ in $(u,\lambda,t)$, and their Bernstein coefficients on $[0,1]^3$ are all strictly positive. In particular $F_L > 0$ and $F_R > 0$ on $(0,\frac{1}{201}] \times [0,1] \times [0,1]$.
+\end{proposition}
+
+The vanishing of the terms of order $0$ and $1$ in $\mu$ reflects the cancellation of the first-order terms noted in Remark~\ref{rem:expansion}. The statement about the Bernstein coefficients is a finite computation in exact rational arithmetic on two fixed polynomials; it does not depend on $n$ or $\theta$.
+
+\begin{theorem}[Sign inequalities for $n \ge 201$]\label{thm:explicit}
+For every integer $n \ge 201$ and every real $\theta \ge 1$, one has $J_k > 1$ for every integer $k \le \kappa - 1$ and $J_k < 1$ for every integer $k \ge \kappa$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:polya} it suffices to treat $k = \lfloor\kappa\rfloor - 1$ and $k = \lceil\kappa\rceil$. On the left, Lemmas~\ref{lem:cut}, \ref{lem:logbounds} and~\eqref{eq:T3} give $J_k - 1 \ge \sum_{s\le s_0}q_s\EE_l[T_3(w^-) - 1] - \sum_{s_0<s\le k}q_s \ge M^-_k - C_L(201/n)^3$ by Lemma~\ref{lem:tail-const}(L), and this is positive by Proposition~\ref{prop:cert}. On the right, the same lemmas, Section~\ref{subsec:quartic} and Lemma~\ref{lem:tail-const}(R) give $J_k - 1 \le M^+_k + \mathcal{Q}_4 + C_R(201/n)^3 < 0$.
+\end{proof}
+
+\begin{remark}\label{rem:explicit-status}
+Apart from Proposition~\ref{prop:cert}, every step of the proof of Theorem~\ref{thm:explicit} is an inequality proved above, and all constants are rational numbers computed exactly. Proposition~\ref{prop:cert} concerns two fixed polynomials, independent of $n$ and $\theta$; its proof consists in computing their Bernstein coefficients on the box in exact rational arithmetic. The coefficients of $F_L/\mu^2$ and $F_R/\mu^2$, the program that derives them, and a checker of the sign of their Bernstein coefficients are published with the paper (Appendix~\ref{app:cert}).
+\end{remark}
+
+\subsection{\texorpdfstring{Proof of Theorem~\ref{thm:main} for $c = -1$, Corollary~\ref{cor:hyp}, and Proposition~\ref{prop:main-polya}}{Proof of the main theorem for c = -1}}
+
+Part~(i) of Proposition~\ref{prop:main-polya} is Theorem~\ref{thm:polya}, and part~(i) of Theorem~\ref{thm:main} for $c = -1$ is Theorem~\ref{thm:unimodal}. Let $n \ge 3$ and $\theta \ge 1$. By Theorem~\ref{thm:explicit} if $n \ge 201$, and by Theorem~\ref{thm:small-n} if $3 \le n \le 200$, we have $J_k > 1$ for $k \le \kappa - 1$ and $J_k < 1$ for $k \ge \kappa$. By Lemma~\ref{lem:cell}, $Q_{k+1} < Q_k$ for $k \le \kappa - 1$ and $Q_{k+1} > Q_k$ for $k \ge \kappa$; hence every minimizer of $k \mapsto Q_k^{(n,\theta)}$ lies in $(\kappa - 1, \kappa + 1)$, and it equals $\kappa$ if $\kappa \in \mathbb{Z}$. This proves parts~(ii) and~(iii) of Proposition~\ref{prop:main-polya}. For Theorem~\ref{thm:main}\textup{(ii)} with $c=-1$, take $\theta = (N-n)/n \ge 1$ and apply Proposition~\ref{prop:K}, which uses Proposition~\ref{prop:subseq} and $\kappa = a\tau$. Corollary~\ref{cor:hyp} then follows by Proposition~\ref{prop:symmetry}, since both the target $(2N-n)/3$ and the step $d = N/\gcd(N,n)$ are invariant under $(N,K,n) \mapsto (N,N-K,N-n)$. The binomial and symmetric parts of Theorem~\ref{thm:main}\textup{(iii)} are Theorems~\ref{thm:binomial-known} and~\ref{thm:sym}.
+
+
+\section{\texorpdfstring{The Beta-Binomial Law with $0<\rho<1$: All Sample Sizes}{The Beta-Binomial Law with 0 < rho < 1: All Sample Sizes}}\label{sec:weak}
+
+This section proves Theorem~\ref{thm:main}\textup{(ii)} for the beta-binomial branch ($c>0$, $0<\rho<1$), writing $\theta = 1/\rho > 1$, $R_k = R_k^{(n,\theta)}$ and $\Delta_k = R_{k+1} - R_k$. By Lemma~\ref{lem:cell} and the strict monotonicity of $\widetilde J_k$ established in Theorems~\ref{thm:R-int} and~\ref{thm:R-real}, it suffices to prove
+\begin{equation}\label{eq:weak-target-signs}
+\Delta_{\lfloor\tilde\kappa\rfloor-1} < 0,
+\qquad
+\Delta_{\lceil\tilde\kappa\rceil} > 0 \quad\text{if }\lceil\tilde\kappa\rceil < n.
+\end{equation}
+The left inequality ensures strict decrease up to $\lfloor\tilde\kappa\rfloor$, and the right inequality ensures strict increase from $\lceil\tilde\kappa\rceil$ onward. When $\lceil\tilde\kappa\rceil = n - 1$, the right inequality follows directly from $R_{n-1} < R_n = 1$. For all remaining comparisons we have $k \ge 1$ and $k' := n - 1 - k \ge 1$. Setting $\delta := k - \tilde\kappa$, the two critical windows are
+\begin{equation}\label{eq:weak-windows}
+-2 < \delta \le -1 \quad\text{on the left},
+\qquad
+0 \le \delta < 1 \quad\text{on the right}.
+\end{equation}
+In what follows we prove the strict signs on the closures of these two intervals, which is stronger.
+
+\paragraph{Reduction to a finite computation.} Section~\ref{sec:weak-analytic} expresses the sign of $\Delta_k$ via partial sums of length $L = 52$ in $(u_k, u_{k'}, \rho, \delta)$ together with uniform tail bounds. In the coordinates $(z, u_{k'}, \delta)$ with $z := k'/k$, the region $k, k' \ge L$ is mapped into a compact box whose face $u_{k'} = 0$ corresponds to the limit $n \to \infty$, while $k < L$ or $k' < L$ gives finitely many compact slices; outward-rounded interval arithmetic certifies each slice in finitely many bisections (Section~\ref{subsec:weak-cert}).
+
+\paragraph{Notation.} Consistent with Section~\ref{sec:explicit}, we write $p_\theta := \theta/(\theta+1) = 1/(1+\rho)$ and $q_\theta := 1/(\theta+1) = \rho/(1+\rho) = 1 - p_\theta$, together with $\eta := 1 - \rho \in (0,1)$, $u_k := 1/k$, $u_{k'} := 1/k'$, $z := k'/k$, and cut-off $L := 52$. Notice that $1 - 2q_\theta = p_\theta \eta$.
+
+\subsection{An exact expression for the sign}\label{sec:weak-analytic}
+
+For $u = 1/m$ with a positive integer $m$, define
+\[
+\Pi_\ell(u) := \prod_{t=0}^{\ell-1}\frac{1 - t u}{1 - q_\theta(t+1)u} \quad (0 \le \ell \le m),
+\qquad
+\Pi_\ell(u) := 0 \quad (\ell > m),
+\]
+with the empty product $\Pi_0(u) := 1$. Set
+\begin{equation}\label{eq:weak-weights}
+w_s := \frac{(1/q_\theta)_s\, q_\theta^s}{s!},
+\qquad
+t_{i,j} := \frac{w_{i+j}}{i+j+1},
+\qquad
+Z_0 := \sum_{s\ge 0} w_s.
+\end{equation}
+The cell identity (Lemma~\ref{lem:cell}) gives $\widetilde J_k = \mathcal{N}/\mathcal{D}$, where
+\begin{equation}\label{eq:weak-discrete}
+\mathcal{N} := \sum_{i,j\ge 0} t_{i,j}\,\Pi_i(u_k)\Pi_j(u_{k'}),
+\qquad
+\mathcal{D} := \sum_{s\ge 0} w_s\,\Pi_s(u_k) > 0.
+\end{equation}
+Indeed, expanding the integer powers in Lemma~\ref{lem:cell} with $A \sim \mathrm{Gamma}(k\theta)$ and $Z \sim \mathrm{Gamma}(1/q_\theta)$ (both of unit rate), the normalized coefficient from $(A + \xi Z)^k$ is
+\[
+\binom{k}{i}\frac{(k\theta)_{k-i}}{(k\theta)_k} = \frac{q_\theta^i\,\Pi_i(u_k)}{i!},
+\]
+and the second power gives the analogous coefficient in $(k', j)$. Integrating over the uniform split $\xi$ contributes $i!j!/(i+j+1)!$, while $\EE[Z^{i+j}] = (1/q_\theta)_{i+j}$; the denominator comes from $(A + Z)^k$ without the split.
+
+Define $F := \mathcal{N} - \mathcal{D}$, whose sign is opposite to that of $\Delta_k$. To preserve the factor $\eta = 1 - \rho$ near $\rho = 1$, apply the rising-factorial Vandermonde identity:
+\begin{equation}\label{eq:weak-geometric}
+\sum_{\ell=0}^{m} q_\theta^\ell\,\Pi_\ell(1/m)
+= \frac{(m\theta+1)_m}{(m\theta)_m} = \frac{1}{p_\theta},
+\end{equation}
+since the $\ell$-th summand equals $\binom{m}{\ell}(1)_\ell(m\theta)_{m-\ell}/(m\theta)_m$. Because $\sum_{\ell\ge 0} q_\theta^\ell = 1/p_\theta$, the geometric-weighted sum of $\Pi_\ell(1/m) - 1$ vanishes. Setting
+\[
+V_{i,j} := \frac{t_{i,j} - q_\theta^j t_{i,0}}{\eta},
+\]
+the ratio of consecutive terms in~\eqref{eq:weak-weights} yields the recurrence
+\begin{equation}\label{eq:weak-v-recurrence}
+\frac{t_{i,j+1}}{t_{i,j}} = q_\theta + \frac{p_\theta \eta}{i+j+2},
+\qquad
+V_{i,0} = 0,
+\qquad
+V_{i,j+1} = q_\theta V_{i,j} + \frac{p_\theta\, t_{i,j}}{i+j+2},
+\end{equation}
+which extends continuously to $\eta = 0$. Substituting~\eqref{eq:weak-geometric} into the second sum of $F$ gives
+\begin{equation}\label{eq:weak-split}
+F = \sum_{i,j\ge 0} t_{i,j}\big(\Pi_i(u_k) - \Pi_{i+j}(u_k)\big)
+  + \eta \sum_{i,j\ge 0} V_{i,j}\,\Pi_i(u_k)\big(\Pi_j(u_{k'}) - 1\big).
+\end{equation}
+
+\subsubsection{Subtracting the terms of first order}
+
+For integers $t, \ell \ge 0$, define
+\begin{align*}
+h_t &:= q_\theta(t+1) - t, &
+\widehat{B}_\ell &:= \frac{q_\theta\ell(\ell+1) - \ell(\ell-1)}{2},\\
+\widehat{D}_\ell(u) &:= \frac{\Pi_\ell(u) - 1}{u}, &
+\widehat{C}_\ell(u) &:= \frac{\Pi_\ell(u) - 1 - u\widehat{B}_\ell}{u^2}.
+\end{align*}
+Then $\widehat{B}_\ell = \sum_{t<\ell} h_t$. Starting from $\widehat{C}_0 = 0$, the update for $t + 1 \le m$ is
+\begin{equation}\label{eq:weak-c-recurrence}
+\widehat{C}_{t+1}(u) = \frac{(1 - tu)\widehat{C}_t(u) + h_t\big(q_\theta(t+1) + \widehat{B}_t\big)}{1 - q_\theta(t+1)u},
+\qquad
+\widehat{D}_t(u) = \widehat{B}_t + u\widehat{C}_t(u),
+\end{equation}
+obtained by multiplying $\Pi_t$ by $1 + h_t u/(1 - q_\theta(t+1)u)$ and collecting the coefficient of $u^2$. This recurrence evaluates the continuous extensions at $u = 0$ for any fixed index. When $\ell > m$ at $u = 1/m$, the truncation $\Pi_\ell = 0$ gives $\widehat{D}_\ell = -1/u$ and $\widehat{C}_\ell = -(1 + u\widehat{B}_\ell)/u^2$.
+
+Let $S$ have law $w_s/Z_0$ and, given $S = s$, let $I_0$ be uniform on $\{0,\dots,s\}$. Its conditional first two factorial moments are $s/2$ and $s(s-1)/3$, while the generating function of $S$ is $\{p_\theta/(1 - q_\theta v)\}^{1/q_\theta}$, so that $\EE[S] = 1/p_\theta$ and $\EE[S(S-1)] = (1+q_\theta)/p_\theta^2$. Hence
+\begin{align*}
+\frac{1}{Z_0}\sum_{i,j\ge 0} t_{i,j}(\widehat{B}_i - \widehat{B}_{i+j})
+&= \frac{2 - q_\theta}{6p_\theta} = \frac{2 + \rho}{6},\\
+\frac{1}{Z_0}\sum_{i,j\ge 0} t_{i,j}\widehat{B}_j
+&= \frac{2q_\theta - 1}{6p_\theta} = -\frac{\eta}{6}.
+\end{align*}
+Moreover $\sum_{j\ge 0} q_\theta^j \widehat{B}_j = 0$ by the first two factorial moments of the geometric weights, so $\sum_{i,j\ge 0} V_{i,j}\widehat{B}_j = -Z_0/6$. Substituting these evaluations into~\eqref{eq:weak-split} yields the exact identity
+\begin{equation}\label{eq:weak-f}
+F = Z_0\left(\frac{2+\rho}{6}u_k - \frac{\eta u_{k'}}{6}\right)
+  + u_k^2 E_1 + \eta u_k u_{k'} E_2 + \eta u_{k'}^2 E_3,
+\end{equation}
+where
+\begin{equation}\label{eq:weak-E}
+E_1 := \sum_{i,j\ge 0} t_{i,j}\big(\widehat{C}_i(u_k) - \widehat{C}_{i+j}(u_k)\big),
+\quad
+E_2 := \sum_{i,j\ge 0} V_{i,j}\widehat{D}_i(u_k)\widehat{B}_j,
+\quad
+E_3 := \sum_{i,j\ge 0} V_{i,j}\Pi_i(u_k)\widehat{C}_j(u_{k'}).
+\end{equation}
+
+The certificate evaluates the scaled quantity $n k' F$. Writing $z := k'/k$, the relations $2 + \rho = 3(k - \delta)/n$ and $\eta = 3(k' + 1 + \delta)/n$ cancel the two first-order terms identically and give
+\begin{equation}\label{eq:weak-sign-test}
+n k' F = -\frac{1 + (1+z)\delta}{2} Z_0 + \omega_1 E_1 + \omega_3 (z E_2 + E_3),
+\end{equation}
+with $\omega_1 := z\{1 + (1+u_{k'})z\}$ and $\omega_3 := 3\{1 + (1+\delta)u_{k'}\}$. Note in particular that the factor $\eta$ in~\eqref{eq:weak-split} keeps the coefficient of $E_3$,
+\[
+n k' \eta u_{k'}^2 = \frac{n\eta}{k'} = \frac{3(k' + 1 + \delta)}{k'},
+\]
+bounded as $k \to \infty$ with $k'$ fixed. The recurrences and tail bounds below therefore yield valid enclosures all the way to $u_k = 0$ or $u_{k'} = 0$.
+
+\subsubsection{An explicit infinite-tail bound}
+
+For $u = 1/m$ and every integer $\ell \ge 1$, we have the uniform bounds
+\begin{equation}\label{eq:weak-coefficient-bounds}
+0 \le \Pi_\ell(u) \le 2,
+\qquad
+|\widehat{B}_\ell| \le \ell^2,
+\qquad
+|\widehat{D}_\ell(u)| \le 4\ell^2,
+\qquad
+|\widehat{C}_\ell(u)| \le 5\ell^4.
+\end{equation}
+Indeed, for $\ell \le m$, the factor $t = 0$ in $\Pi_\ell$ is at most $2$ and all subsequent factors lie in $[0,1]$; each denominator $1 - q_\theta(t+1)u$ is at least $1/2$, and $|h_t| \le t+1$. From the product definition,
+\[
+\widehat{D}_{t+1} - \widehat{D}_t = \frac{h_t \Pi_t}{1 - q_\theta(t+1)u},
+\qquad
+\widehat{C}_{t+1} - \widehat{C}_t = \frac{h_t\big(q_\theta(t+1) + \widehat{D}_t\big)}{1 - q_\theta(t+1)u},
+\]
+so $|\widehat{D}_\ell| \le 2\ell(\ell+1)$ and $|\widehat{C}_{t+1} - \widehat{C}_t| \le (t+1)^2(1+4t)$; summing and using $\sum_{t<\ell}(t+1)^3 \le \ell^4$ proves the bound on $\widehat{C}_\ell$. For $\ell > m$, the bounds follow directly from the truncation formulas and $1/u = m < \ell$. The bound on $\widehat{B}_\ell$ is immediate from $\sum_{t<\ell} h_t$.
+
+Since $0 \le q_\theta \le 1/2$, equation~\eqref{eq:weak-weights} gives $w_s \le (s+1)2^{-s}$ and $t_{i,j} \le 2^{-(i+j)}$, and induction on~\eqref{eq:weak-v-recurrence} yields $0 \le V_{i,j} \le j\,2^{-(i+j)}$. At fixed $s = i+j \ge 1$, the sum of absolute values of the summands in each $E_\ell$ ($\ell = 1,2,3$) is thus at most $20 s^6 2^{-s}$. Take $L = 52$; for $s \ge L+1$, the ratio of consecutive terms $s^6 2^{-s}$ is at most $3/5$. Denoting by $E_\ell^{[L]}$ and $Z_0^{[L]}$ the partial sums over $i+j \le L$ (resp.\ $s \le L$), we obtain
+\begin{equation}\label{eq:weak-tail}
+\big|E_\ell - E_\ell^{[L]}\big| \le \varepsilon_L := 50(L+1)^6\,2^{-L-1} \quad (\ell = 1,2,3),
+\qquad
+0 \le Z_0 - Z_0^{[L]} \le (L+3)\,2^{-L}.
+\end{equation}
+
+\subsection{A single interval certificate}\label{subsec:weak-cert}
+
+The certificate uses the coordinates $z = k'/k$, $u_{k'} = 1/k'$ and $\delta = k - \tilde\kappa$, in terms of which
+\begin{equation}\label{eq:weak-certificate-coordinates}
+u_k = z u_{k'},
+\qquad
+\eta = \frac{3\big(z + (1+\delta)u_k\big)}{1 + u_k + z},
+\qquad
+\rho = 1 - \eta.
+\end{equation}
+The identity $k(1-\rho) = (2+\rho)(k'+1) + 3\delta$ together with $\delta \ge -2$ implies $2k' \le k + 4$. Set $L = 52$ as in~\eqref{eq:weak-tail} and $z_L := (L+4)/(2L)$.
+
+\begin{lemma}[Exact interval certificate]\label{lem:weak-certified-all}
+For every pair of positive integers $k, k'$, with $n = k + k' + 1$, and every $0 < \rho < 1$, one has $F > 0$ when $-2 \le \delta \le -1$, and $F < 0$ when $0 \le \delta \le 1$.
+\end{lemma}
+
+\begin{proof}
+For each of the two closed intervals of $\delta$, we cover the parameter space by three families of domains, according to whether $k$ and $k'$ lie below $L$:
+\begin{enumerate}
+\item for $k, k' \ge L$, take $0 \le z \le z_L$ and $0 \le u_{k'} \le 1/L$;
+\item for $k \ge L$ and $1 \le k' < L$, fix $u_{k'} = 1/k'$ and take $0 \le z \le \min(z_L, k'/L)$;
+\item for $1 \le k < L$, take each $1 \le k' \le \lfloor(k+4)/2\rfloor$ and fix $z = k'/k$, $u_{k'} = 1/k'$.
+\end{enumerate}
+These bounds follow from $2k' \le k + 4$ and $u_k = 1/k$. The domain specifies how the first $L$ factors are computed in~\eqref{eq:weak-c-recurrence}: whenever $k$ or $k'$ is fixed below $L$, the coefficients past that index use the explicit truncation formulas.
+
+The checker described in Appendix~\ref{app:cert} evaluates the finite sums in~\eqref{eq:weak-sign-test} using~\eqref{eq:weak-v-recurrence} and~\eqref{eq:weak-c-recurrence}, and incorporates the tail bounds~\eqref{eq:weak-tail}: $[0,(L+3)2^{-L}]$ is added to $Z_0^{[L]}$, $[-\varepsilon_L, \varepsilon_L]$ to $E_1^{[L]}$, and the symmetric interval of radius equal to the upper endpoint of $(1+z)\varepsilon_L$ to $zE_2^{[L]} + E_3^{[L]}$. For domains with $k \ge L$, the enclosure of $u_k$ is intersected with $[0, 1/L]$, and on every domain the enclosure of $\eta$ is intersected with $[0,1]$; a box is declared empty if either intersection is empty.
+
+All interval endpoints lie in $2^{-40}\mathbb{Z}$, and every arithmetic operation rounds outward in exact integer arithmetic. Denoting by $[\underline H_B, \overline H_B]$ the resulting enclosure of $nk'F$ on a box $B$, the checker verifies $\underline H_B > 0$ on the left and $\overline H_B < 0$ on the right. Undecided boxes are bisected and both closed halves are checked recursively, up to a cap of $30$ bisections. The verified cover consists of $19\,609$ terminal boxes across $1\,608$ cases ($10\,910$ positive and $13$ empty on the left; $8\,518$ negative and $168$ empty on the right), with a maximum bisection depth of $15$ ($15$ for $k,k'\ge L$, $10$ for $k\ge L>k'$, and $5$ for $k<L$, below the limit of $30$) and a verification time of $149$\,s (recorded in \texttt{verification/results/beta\_binomial.json}). Because these boxes cover all admissible $(k, k', \rho, \delta)$ and $nk' > 0$, the certified signs of $nk'F$ establish the required signs of $F$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(ii)} for $0 < \rho < 1$]
+Use the critical ranges~\eqref{eq:weak-windows}. Whenever $k' \ge 1$, Lemma~\ref{lem:weak-certified-all} gives the required strict sign of $F$, hence the opposite sign of $\Delta_k$. The right comparison at $k = n - 1$ follows directly from $R_{n-1} < R_n = 1$. The reduction at the start of Section~\ref{sec:weak} then yields $|m^\star - m_\rho| < 1$ and uniqueness when $m_\rho \in \mathbb{Z}$.
+\end{proof}
+
+\section{Refined Heuristic and Open Questions}\label{sec:asymptotics}
+
+\begin{remark}[Candidate refined formula for $m^\star(N,n)$]\label{rem:candidate-mstar}
+\emph{This remark is heuristic.} For finite parameters, the minimizer of $j \mapsto q_j(N,n)$ is expected to be shifted to the left of $\tau$ by a term of order $1/a$, equal to $-\frac{1-2f}{15a(1-f)}$ (the zero $\delta_0$ of Remark~\ref{rem:expansion}, divided by $a$), and by a term of order $1/g$, proposed to be $-\frac{3(1-2f)}{8(2-f)(1+f)g}$. Together they suggest the rule
+\[
+m^\star_{\mathrm{cand}}(N,n) := a \left\lfloor \frac{n(2N-n)}{3Na} + \frac{1}{2} - \frac{N-2n}{15a(N-n)} - \frac{3N(N-2n)}{8(2N-n)(N+n)g} \right\rfloor.
+\]
+For $N = 2n$ both corrections vanish, in agreement with Theorem~\ref{thm:sym}; in the binomial limit ($a = 1$, $f \to 0$, $g = n \to \infty$) the rounding shift tends to $\frac12-\frac1{15}$, and $\lfloor 2n/3 + 13/30 \rfloor = \lfloor 2n/3 + 1/2 \rfloor$ for every integer $n$. The rule is not exact for small $g$: for $(N,n) = (80,4)$ the minimizer is $m^\star = 3$, whereas $m^\star_{\mathrm{cand}}(80,4) = 2$.
+\end{remark}
+
+\subsection{Open questions}\label{sec:open}
+
+\begin{enumerate}
+\item \emph{The exact minimizer.} When $m_\rho$ is not admissible, decide in general which of its two admissible neighbours is the minimizer. For $c=-1$ the rule of Remark~\ref{rem:candidate-mstar} is not exact for small $\gcd(N,n)$.
+\item \emph{A proof without computer.} Prove the two inequalities of Proposition~\ref{prop:K} for all $n \ge 3$ and $\theta \ge 1$, and the two signs~\eqref{eq:weak-target-signs} for the beta-binomial law, without computer assistance. As $\theta \to \infty$, $J_k$ reduces to the integral treated by elementary means in~\cite{BPR2023}, and~\eqref{eq:tilt} expresses $J_k$ as a randomized version of that integral.
+\item \emph{Other parameters.} Determine the minimizer of $k \mapsto Q_k^{(n,\theta)}$ for $0 < \theta < 1$; Proposition~\ref{prop:main-polya}\textup{(ii)}--\textup{(iii)} requires $\theta \ge 1$.
+\end{enumerate}
+
+\appendix
+\section{\texorpdfstring{The Cases $3 \le n \le 200$}{The Cases 3 <= n <= 200}}\label{app:small-n}
+
+This appendix proves the inequalities of Proposition~\ref{prop:K} for the sample sizes not covered by Theorem~\ref{thm:explicit}. The argument reduces them to finitely many polynomial inequalities, which are checked in exact arithmetic.
+
+\subsection{Reduction to finitely many polynomial inequalities}
+
+Fix $n \ge 3$. By Proposition~\ref{prop:K} and Theorem~\ref{thm:polya}, Theorem~\ref{thm:main}\textup{(ii)} (for $c=-1$) and parts~\textup{(ii)}--\textup{(iii)} of Proposition~\ref{prop:main-polya} hold for this $n$ as soon as, for every real $\theta \ge 1$,
+\begin{equation}\label{eq:K-ineq}
+J_{\lceil\kappa\rceil} < 1
+\qquad\text{and}\qquad
+J_{\lfloor\kappa\rfloor - 1} > 1,
+\qquad
+\kappa = \frac{n(2+\lambda)}{3(1+\lambda)},\ \lambda = \frac1\theta \in (0,1].
+\end{equation}
+The function $\lambda \mapsto \kappa$ is a decreasing homography from $[0,1]$ onto $[\frac n2,\frac{2n}{3}]$, and $\kappa = r$ if and only if $\lambda = \lambda_r := \frac{2n-3r}{3r-n}$. Hence, for each integer $k$:
+\begin{itemize}
+\item $k = \lceil\kappa\rceil$ exactly when $\lambda \in [\lambda_k, \lambda_{k-1})$, and
+\item $k = \lfloor\kappa\rfloor - 1$ exactly when $\lambda \in (\lambda_{k+2}, \lambda_{k+1}]$,
+\end{itemize}
+intersected with $(0,1]$. For fixed $(k, k' = n-1-k)$, $J_k$ is a rational function of $\lambda$ with a denominator that is positive for $\lambda \ge 0$ (Lemma~\ref{lem:disc}, or the polynomial form below). So~\eqref{eq:K-ineq} for this $n$ is equivalent to the positivity of finitely many explicit polynomials with rational coefficients, each on a closed interval with rational endpoints.
+
+\subsection{Verification}
+
+We use the gamma representation in Lemma~\ref{lem:cell} and the moment identity
+\[
+\EE[(\lambda\,\mathrm{Gamma}(r/\lambda))^m] = \prod_{i<m}(r+i\lambda).
+\]
+This gives $J_k=N(\lambda)/D(\lambda)$ with denominator
+\[
+D(\lambda) = \prod_{i=1}^{k}(k+1+i\lambda)\prod_{i=1}^{k'}(k'+i\lambda).
+\]
+The numerator is
+\[
+N(\lambda) = \sum_{\substack{0 \le j \le k\\ 0 \le l \le k'}}\binom kj\binom{k'}l\frac{j!\,l!}{(j+l+1)!}\prod_{i<k-j}(k+i\lambda)\prod_{i<k'-l}\big(k'+(i+1)\lambda\big)\prod_{i<j+l}\big(1+(i+1)\lambda\big).
+\]
+For each pair $(k,k')$ and each critical interval $[\alpha,\beta]$, the positivity of $\pm(N - D)$ on $[\alpha,\beta]$ is certified by the classical Bernstein criterion: if all coefficients of a polynomial in the Bernstein basis of $[\alpha,\beta]$ are nonnegative and its values at $\alpha$ and $\beta$ are positive, it is positive on $[\alpha,\beta]$; when the criterion fails, the interval is bisected. All computations are done in exact rational arithmetic. The same inequalities were also checked by an independent program based on the discrete form of Lemma~\ref{lem:disc} and on rigorous isolation of the real roots.
+
+\begin{theorem}[Small sample sizes]\label{thm:small-n}
+For every integer $3 \le n \le 200$ and every real $\theta \ge 1$, the inequalities~\eqref{eq:K-ineq} hold.
+\end{theorem}
+
+For $k=n-1$ the right inequality needs no check, since $Q_n=1>Q_{n-1}$. The certificate and its checker are described in Appendix~\ref{app:cert}.
+
+\section{The Certificates}\label{app:cert}
+\sloppy
+
+The three computer-assisted steps of the paper are available, together with the source files, at \url{https://github.com/AdrienPortier/chvatal-markov-polya} (folder \texttt{verification}); a permanent archive will be deposited on Zenodo (DOI to be added upon release). They share a common format summarized in Table~\ref{tab:cert}. Each certificate is a list of records stating one inequality on an explicit domain, accompanied by a \emph{checker} that verifies every record in exact arithmetic (integers and rationals only) and checks that the union of the domains covers the domain of the statement. The checker is independent of the program that produced the certificate. Running \texttt{python3 verify\_all.py} executes the three checkers and reports, for each certificate, either that it is valid or the first record that fails.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+Statement & Domain covered & One record asserts & Size of the certificate \\
+\midrule
+Theorem~\ref{thm:small-n} & $c=-1$, $3\le n\le200$, all $\theta\ge1$ & $\pm(N-D)>0$ on one $\lambda$-interval (positive end values, nonnegative Bernstein coefficients) & $7\,091$ intervals \\
+Proposition~\ref{prop:cert} & $c=-1$, $n\ge201$, all $\theta\ge1$ & one exact coefficient of $G_L$ or $G_R$; the checker computes all Bernstein coefficients on $[0,1]^3$ & $49\,850$ and $137\,812$ coefficients; $102\,960$ and $294\,000$ Bernstein coefficients, all positive \\
+Lemma~\ref{lem:weak-certified-all} & $c>0$, $0<\rho<1$, all $n\ge3$ & on one box, the enclosure of $nk'F$ has the required strict sign, or the box contains no admissible parameter & $19\,609$ boxes in $1\,608$ cases (max depth $15$, $149$\,s) \\
+\bottomrule
+\end{tabular}
+\caption{The three certificates. Each certificate is valid if every record is confirmed by its checker and the records cover the domain; an unconfirmed record, or a gap in the cover, would invalidate the corresponding statement. All three checkers confirm every record.}
+\label{tab:cert}
+\end{table}
+
+\paragraph{The derivation of $G_L$ and $G_R$.} For $n\ge201$, the checker verifies the positivity of two given polynomials; Sections~\ref{subsec:disc}--\ref{subsec:cert} prove that these polynomials control the required signs. The script constructing them (folder \texttt{verification/large\_n/derivation}, in Python with exact rational arithmetic from \texttt{sympy} and \texttt{python-flint}) follows those sections step by step, storing intermediate polynomials and constants as plain-text JSON files with exact rational entries. Specifically, it forms the bounds $w^\pm_{s,l}$ of Lemma~\ref{lem:logbounds} with the constants of Section~\ref{subsec:logbounds}, sums them over $r$ by Faulhaber's formulas, applies $T_3$ and the average $\EE_l$, and replaces powers of $s$ by factorial moments using~\eqref{eq:BB-moments}. It then adds the quartic term of Section~\ref{subsec:quartic} on the right and the exact tail constants $C_L$, $C_R$ of Lemma~\ref{lem:tail-const}, substitutes the parametrization of Section~\ref{subsec:cert}, and divides by $\mu^2$. Independently, a PARI/GP implementation written directly from the formulas of Section~\ref{sec:explicit} rebuilt the constants and both polynomials. On the left it obtained the same polynomial up to the value of $C_L$; on the right it used the exact tail series rather than the rounded constants of Section~\ref{subsec:quartic}, giving a different polynomial with the same main term. Both polynomials have strictly positive Bernstein coefficients.
+
+\paragraph{Reproduction.} With Python~3, \texttt{python-flint} and \texttt{sympy}, the command \texttt{python3 verify\_all.py} in the folder \texttt{verification} runs the three checkers (a few minutes for $n\ge201$ and $c>0$, longer for $n\le200$) and prints, for each certificate, \texttt{VALID} or the first record that fails; \texttt{--regenerate} rebuilds the certificates first. For $c=-1$ and $n\le200$ the inequalities were also checked by a second program based on rigorous root isolation, and for $c>0$ by two programs that split the domain differently (exact Bernstein signs for $n\le182$, interval bounds for $k\ge120$).
+
+\section*{Declarations}
+
+\paragraph{Code and data availability.}
+The manuscript source, the three certificates in plain-text compressed JSON Lines format, their generators, and their independent checkers are available at \url{https://github.com/AdrienPortier/chvatal-markov-polya}. A persistent Zenodo archive (DOI) will be added upon release.
+
+\paragraph{Funding.}
+This work received no external funding.
+
+\paragraph{Use of AI tools.}
+Large language models were used during this work, mainly Claude Opus 5.5 (Anthropic), with an independent check by ChatGPT (OpenAI, model GPT-6.2 Sol). They assisted in exploring and checking proof strategies, in writing and testing the programs that generate and verify the certificates (initially in C++, then in Python), and in editing the text. The author checked the mathematical arguments, ran all certificate checkers, and takes full responsibility for the content.
+
+\begin{thebibliography}{99}
+
+\bibitem{AKKP2026}
+J.~Ai, V.~Karagiannis, O.~Ku\v{z}elka, and C.~Pelekis,
+\emph{On the probability that a discrete IFR random variable exceeds its mean},
+preprint (2026), \texttt{arXiv:2610.24726}.
+
+\bibitem{AP2026}
+J.~Ai and C.~Pelekis,
+\emph{On lower bounds for hypergeometric tails},
+Statist. Probab. Lett. \textbf{236} (2026), 110798, \texttt{arXiv:2601.09485}.
+
+\bibitem{BPR2023}
+L.~Barabesi, L.~Pratelli, and P.~Rigo,
+\emph{On the Chv\'atal--Janson conjecture},
+Statist. Probab. Lett. \textbf{194} (2023), 109744, \texttt{arXiv:2104.11971}.
+
+\bibitem{Doerr2018}
+B.~Doerr,
+\emph{An elementary analysis of the probability that a binomial random variable exceeds its expectation},
+Statist. Probab. Lett. \textbf{139} (2018), 67--74.
+
+\bibitem{GM2014}
+S.~Greenberg and M.~Mohri,
+\emph{Tight lower bound on the probability of a binomial exceeding its expectation},
+Statist. Probab. Lett. \textbf{86} (2014), 91--98.
+
+\bibitem{GTH2024}
+Z.-Y.~Guo, Z.-Y.~Tao, and Z.-C.~Hu,
+\emph{A study on the negative binomial distribution motivated by Chv\'atal's theorem},
+Statist. Probab. Lett. \textbf{207} (2024), 110037, \texttt{arXiv:2311.06877}.
+
+\bibitem{HHHL2026}
+R.-S.~Hu, Z.-C.~Hu, Z.~Huang, and M.-X.~Li,
+\emph{The infimum values of three probability functions for the Laplace distribution and the Student's $t$ distribution},
+preprint (2026), \texttt{arXiv:2602.06758}.
+
+\bibitem{HLZZ2023}
+Z.-C.~Hu, P.~Lu, Q.-Q.~Zhou, and X.-W.~Zhou,
+\emph{The infimum values of the probability functions for some infinitely divisible distributions motivated by Chv\'atal's theorem},
+preprint (2023), \texttt{arXiv:2308.07678}.
+
+\bibitem{Janson2021}
+S.~Janson,
+\emph{On the probability that a binomial variable is at most its expectation},
+Statist. Probab. Lett. \textbf{171} (2021), 109020, \texttt{arXiv:2009.13781}.
+
+\bibitem{JKK2005}
+N.~L.~Johnson, A.~W.~Kemp, and S.~Kotz,
+\emph{Univariate Discrete Distributions}, 3rd ed.,
+Wiley, Hoboken, NJ, 2005.
+
+\bibitem{LHZ2023}
+C.~Li, Z.-C.~Hu, and Q.-Q.~Zhou,
+\emph{A study on the Weibull and Pareto distributions motivated by Chv\'atal's theorem},
+preprint (2023), \texttt{arXiv:2305.02114}.
+
+\bibitem{LXH2023}
+F.-B.~Li, K.~Xu, and Z.-C.~Hu,
+\emph{A study on the Poisson, geometric and Pascal distributions motivated by Chv\'atal's conjecture},
+Statist. Probab. Lett. \textbf{200} (2023), 109871, \texttt{arXiv:2210.16515}.
+
+\bibitem{PR2016}
+C.~Pelekis and J.~Ramon,
+\emph{A lower bound on the probability that a binomial random variable is exceeding its mean},
+Statist. Probab. Lett. \textbf{119} (2016), 305--309.
+
+\bibitem{SHS2024}
+P.~Sun, Z.-C.~Hu, and W.~Sun,
+\emph{The infimum values of two probability functions for the Gamma distribution},
+J. Inequal. Appl. \textbf{2024} (2024), Paper No.~5, \texttt{arXiv:2303.17487}.
+
+\bibitem{Sun2021}
+P.~Sun,
+\emph{Strictly unimodality of the probability that the binomial distribution is more than its expectation},
+Discrete Appl. Math. \textbf{301} (2021), 1--5.
+
+\bibitem{ZLH2024}
+Q.~Zhou, P.~Lu, and Z.~Hu,
+\emph{A study on the $F$-distribution motivated by Chv\'atal's theorem},
+preprint (2024), \texttt{arXiv:2409.09420}.
+
+\end{thebibliography}
+
+\end{document}
+

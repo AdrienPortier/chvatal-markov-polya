@@ -1,0 +1,4 @@
+n= 110 checked 380 fails 0 t=75
+n= 120 checked 794 fails 0 t=187
+n= 130 checked 1240 fails 0 t=350
+DONE 101 130 checked 1240 fails []

@@ -1,0 +1,18 @@
+{
+  "certificate": "large_n_left",
+  "paper": "Section 6, Proposition 'Certificates', left inequality (hypergeometric case, n >= 201, all theta >= 1)",
+  "valid": true,
+  "checked": {
+    "degrees": [
+      39,
+      65,
+      38
+    ],
+    "terms": 49850,
+    "bernstein_coefficients": 102960,
+    "nonpositive": 0,
+    "min_coefficient": "4.75985e+07"
+  },
+  "sha256": "ce99a246e488e38bc356598119c3009ef4f650d66a57190e9eb8ed08ba3a3e9f",
+  "seconds": 12
+}

@@ -1,0 +1,1 @@
+n=190..200 controles=746 echecs=[] temps_s=502

@@ -1,0 +1,2 @@
+n= 160 checked 546 fails 0 t=635
+DONE 151 165 checked 832 fails []

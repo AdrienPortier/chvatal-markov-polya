@@ -1,0 +1,6 @@
+Es ok 2010
+PQ ok dPQ=12 3442
+AB ok dA=26 dB=12 112609
+coef nu^0 nul: 1  coef nu^1 nul: 1
+G degres (u,y,t) = [39, 65, 38] 117232
+LEFT: min Bernstein = 47885370.066538438177910796082283887977 ; nb <=0 : 0 degres [39, 65, 38] temps ms 153813

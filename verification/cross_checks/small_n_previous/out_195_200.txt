@@ -1,0 +1,7 @@
+n=195 cumulative=66 fails=0 t=653s
+n=196 cumulative=134 fails=0 t=1329s
+n=197 cumulative=202 fails=0 t=1984s
+n=198 cumulative=270 fails=0 t=2629s
+n=199 cumulative=338 fails=0 t=3272s
+n=200 cumulative=408 fails=0 t=3961s
+DONE 195 200 checked 408 fails []

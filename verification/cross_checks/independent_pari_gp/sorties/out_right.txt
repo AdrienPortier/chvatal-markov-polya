@@ -1,0 +1,6 @@
+f deg s=20 80
+Q4 ok 11259  tail_0..2 >0: [1, 1, 1]
+hom ok dPQ=[12, 38] dA=[26, 16] dB=[12, 16] 493221
+coef nu^0 nul: 1  coef nu^1 nul: 1 612397
+G degres (u,y,t) = [48, 112, 47] 647080
+RIGHT: min Bernstein = 634456165.95508102922492645287016266275 ; nb <=0 : 0 degres [48, 112, 47] temps ms 973802

@@ -1,0 +1,25 @@
+{
+  "certificate": "beta_binomial",
+  "paper": "Section 7, Lemma 'Exact interval certificate' (beta-binomial law, 0 < rho < 1, all n >= 3)",
+  "valid": true,
+  "checked": {
+    "cases": 1608,
+    "signed_boxes": {
+      "left": 10910,
+      "right": 8518
+    },
+    "empty_boxes": {
+      "left": 13,
+      "right": 168
+    },
+    "max_bisection_depth": 15,
+    "max_bisection_depth_by_domain": {
+      "k,r>=52": 15,
+      "k>=52,r<52": 10,
+      "k<52": 5
+    }
+  },
+  "errors": [],
+  "sha256": "f0043bbaec46b1b7f27e532597ad3c338096dbd2ef10ce3063e299d37cdda6dc",
+  "seconds": 149
+}

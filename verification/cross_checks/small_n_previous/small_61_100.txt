@@ -1,0 +1,5 @@
+n= 70 checked 246 fails 0 t=6
+n= 80 checked 526 fails 0 t=19
+n= 90 checked 840 fails 0 t=43
+n= 100 checked 1186 fails 0 t=88
+DONE 61 100 checked 1186 fails []

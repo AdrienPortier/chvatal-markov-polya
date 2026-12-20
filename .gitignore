@@ -1,0 +1,23 @@
+# LaTeX build outputs
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+# Compiled PDFs (rebuilt from the sources); figures are sources and stay tracked
+*.pdf
+!paper/figures/*.pdf
+!paper/main.pdf
+
+# Python
+__pycache__/
+*.pyc
+*.pkl
+
+# Intermediate files of the large-n derivation (plain-text JSON)
+verification/large_n/derivation/*.json
+

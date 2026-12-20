@@ -1,0 +1,2 @@
+coherence signe(J_k-1) = signe(Q_k-Q_{k+1}) : 2015 tests, 0 desaccords
+controle direct N<=120, gcd>=4 : 611/611 conformes (|j*-tau|<1, et j*=tau unique si tau entier)
