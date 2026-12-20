@@ -3,6 +3,7 @@
 **Adrien Portier** (`portier.adrien@outlook.com`)
 
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/main.pdf)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25458192.svg)](https://doi.org/10.5281/zenodo.25458192)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 Companion repository for the paper [*Chvátal's Problem for the Markov–Pólya Distribution: Hypergeometric and Beta-Binomial Cases*](paper/main.pdf). It contains the LaTeX manuscript, the exact computer-assisted certificates in plain-text format, their generators, independent checkers, and cross-checks.
@@ -109,5 +110,5 @@ latexmk -pdf main.tex
 
 ## Archive & License
 
-- **Code & certificates archive:** Zenodo DOI to be added upon release.
+- **Code & certificates archive:** [doi:10.5281/zenodo.25458192](https://doi.org/10.5281/zenodo.25458192) (Zenodo).
 - **License:** [Apache License 2.0](LICENSE).

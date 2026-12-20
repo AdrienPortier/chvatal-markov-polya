@@ -1246,7 +1246,7 @@ For $k=n-1$ the right inequality needs no check, since $Q_n=1>Q_{n-1}$. The cert
 \section{The Certificates}\label{app:cert}
 \sloppy
 
-The three computer-assisted steps of the paper are available, together with the source files, at \url{https://github.com/AdrienPortier/chvatal-markov-polya} (folder \texttt{verification}); a permanent archive will be deposited on Zenodo (DOI to be added upon release). They share a common format summarized in Table~\ref{tab:cert}. Each certificate is a list of records stating one inequality on an explicit domain, accompanied by a \emph{checker} that verifies every record in exact arithmetic (integers and rationals only) and checks that the union of the domains covers the domain of the statement. The checker is independent of the program that produced the certificate. Running \texttt{python3 verify\_all.py} executes the three checkers and reports, for each certificate, either that it is valid or the first record that fails.
+The three computer-assisted steps of the paper are available, together with the source files, at \url{https://github.com/AdrienPortier/chvatal-markov-polya} (folder \texttt{verification}), and archived on Zenodo at \href{https://doi.org/10.5281/zenodo.25458192}{\texttt{10.5281/zenodo.25458192}}. They share a common format summarized in Table~\ref{tab:cert}. Each certificate is a list of records stating one inequality on an explicit domain, accompanied by a \emph{checker} that verifies every record in exact arithmetic (integers and rationals only) and checks that the union of the domains covers the domain of the statement. The checker is independent of the program that produced the certificate. Running \texttt{python3 verify\_all.py} executes the three checkers and reports, for each certificate, either that it is valid or the first record that fails.
 
 \begin{table}[H]
 \centering
@@ -1272,7 +1272,7 @@ Lemma~\ref{lem:weak-certified-all} & $c>0$, $0<\rho<1$, all $n\ge3$ & on one box
 \section*{Declarations}
 
 \paragraph{Code and data availability.}
-The manuscript source, the three certificates in plain-text compressed JSON Lines format, their generators, and their independent checkers are available at \url{https://github.com/AdrienPortier/chvatal-markov-polya}. A persistent Zenodo archive (DOI) will be added upon release.
+The manuscript source, the three certificates in plain-text compressed JSON Lines format, their generators, and their independent checkers are available at \url{https://github.com/AdrienPortier/chvatal-markov-polya} and permanently archived on Zenodo (\href{https://doi.org/10.5281/zenodo.25458192}{doi:10.5281/zenodo.25458192}).
 
 \paragraph{Funding.}
 This work received no external funding.
