@@ -110,5 +110,6 @@ latexmk -pdf main.tex
 
 ## Archive & License
 
+- **Preprint:** Submitted to HAL (pending moderation; permanent identifier to be added upon approval).
 - **Code & certificates archive:** [doi:10.5281/zenodo.25458191](https://doi.org/10.5281/zenodo.25458191) (Zenodo).
 - **License:** [Apache License 2.0](LICENSE).
