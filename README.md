@@ -40,31 +40,29 @@ All regimes are treated within a common beta-binomial representation and one cel
 
 ### Hypergeometric Branch ($c = -1$, $2n \le N$)
 
-![Exact hypergeometric minimizers and one-step localization](assets/fig_location.png)
+![Exact hypergeometric minimizers and which neighbour of the target wins](assets/fig_location.png)
 
-> Exact hypergeometric minimizers $K^\star/N$ as a function of $n/N$ (left) and normalized deviations from $(2N-n)/3$ in units of one admissible step $d = N/\gcd(N,n)$ (right), all lying strictly in $(-1, 1)$.
+> (a) Exact minimizers $K^\star/N$ for all $N \le 200$ with $\gcd(N,n) \ge 2$, colored by $n$: the horizontal bands far from the line $(2-n/N)/3$ all come from small $n$. (b) For $n \mid N$, the minimizer is one of the two integers next to $\kappa$; blue when it is $\lfloor\kappa\rfloor$, orange when it is $\lceil\kappa\rceil$. The dashed curve is the second-order prediction of Remark 5.2 (heuristic, not used in the proofs).
 
-![Monotonicity and second-order scaling of the cell criterion J_k - 1](assets/fig_crossing.png)
+![How the cell criterion locates the minimizer, hypergeometric case](assets/fig_crossing.png)
 
-> Left: $n(J_k - 1)$ crosses $0$ strictly monotonically near $\kappa/n$. Right: rescaled values $n^2(J_k - 1)$ converging to the asymptotic line $c(\delta)$, with positive margin on $\delta \le -1$ and negative margin on $\delta \ge 0$.
+> How to read the proof, for $n = 10, 100, 1000$ ($N = 3n$). Top: $P(X_k \le k)$ at the integer means $k$; each arrow is one step, blue when the probability goes down, orange when it goes up. The target $\kappa = 5n/9$ is usually not an integer, so the minimizer (circle) is an integer next to it. Bottom: each step as one bar, positive exactly when the arrow goes down ($J_k > 1$, Lemma 3.3). The theorem: the bars change sign once, inside the window $(\kappa-1, \kappa+1)$ (yellow), for every $n$.
 
 ### Beta-Binomial Branch ($c > 0$, $0 < \rho < 1$)
 
-![Exact beta-binomial minimizers and one-step localization](assets/fig_bb_location.png)
+![Exact beta-binomial minimizers and deviation map](assets/fig_bb_location.png)
 
-> Exact beta-binomial minimizers $m^\star/n$ as a function of $\rho = nc/N$ (left) and deviations $m^\star - n(2+\rho)/3$ (right), all lying strictly in $(-1, 1)$, including near $\rho = 1^-$ where $m^\star = n - 1$ while $m_\rho \to n$.
+> (a) Exact minimizers $m^\star/n$ for $3 \le n \le 100$, colored by $n$. (b) Deviation $m^\star - n(2+\rho)/3$ over the whole $(\rho, n)$ plane: it always stays in $(-1, 1)$, as stated in Theorem 1.2; the dark corner near $\rho \to 1^-$ is where $m^\star = n-1$ while $m_\rho \to n$.
 
-![Monotonicity and second-order scaling of the beta-binomial cell criterion](assets/fig_bb_crossing.png)
+![How the cell criterion locates the minimizer, beta-binomial case](assets/fig_bb_crossing.png)
 
-> Left: cell criterion scaled by $n$ at $\rho = 1/2$ ($\theta = 2$), crossing $0$ strictly monotonically near $\tilde{\kappa}/n = 5/6$. Right: rescaled values at order $n^2$ converging to the asymptotic line, with positive margin on $\delta \le -1$ and negative margin on $\delta \ge 0$.
+> Same reading for the beta-binomial law with $\rho = 1/2$ and target $\tilde\kappa = 5n/6$: the steps go down then up, and the change of sign always falls inside the window $(\tilde\kappa - 1, \tilde\kappa + 1)$.
 
 #### Qualitative Behavior and Phase Transition
 
 ![Distinctive features across all regimes](assets/fig_particularities.png)
 
-> Left (beta-binomial tie-break): fractional part $`\{m_\rho\} = m_\rho - \lfloor m_\rho \rfloor`$ as a function of $\rho \in (0, 1)$, separating the cases $\lfloor m_\rho \rfloor$ and $\lceil m_\rho \rceil$ along the asymptotic curve $\frac{1}{2} + \frac{1+2\rho}{15(1+\rho)}$.
-> Center (interpolating family $Q_k^{(n,\theta)}$ for $\theta > 0$): $k^\star/n$ follows the linear target $\kappa/n = \frac{1+2\theta}{3(1+\theta)}$ over the proved domain $\theta \ge 1$ down to $\theta = 2/17$, then separates from it and approaches $1/e \approx 0.368$ as $\theta \to 0^+$ (Open Question 3).
-> Right (minimum value for $\rho \in [-1/2, 2]$): $\min_m P(X_m \le m)$ converges to $1/2$ for $\rho \le 1$, exhibits a change of slope at $\rho = 1$, and converges to $1 - (1+\rho)^{-1/\rho}$ for $\rho \ge 1$.
+> (a) Interpolating family $Q_k^{(n,\theta)}$, $\theta$ from $10^{-6}$ to $10^{4}$ on a log scale, $n = 30, 160, 1000$: $k^\star/n$ follows $\kappa/n = \frac{1+2\theta}{3(1+\theta)}$ on the proved domain $\theta \ge 1$ (green), tends to the binomial value $2/3$ as $\theta \to \infty$ and to $1/e$ as $\theta \to 0^+$ (Open Question 3 concerns $\theta < 1$). (b) Beta-binomial, $20 \le n \le 100$: which neighbour of $m_\rho$ is the minimizer, as a function of the fractional part $`\{m_\rho\}`$; the dashed curve $\frac{1}{2} + \frac{1+2\rho}{15(1+\rho)}$ is an asymptotic heuristic. (c) $\min_m P(X_m \le m)$ for $n = 10, 30, 100, 10000$: it tends to $1/2$ for $\rho \le 1$ and to $1 - (1+\rho)^{-1/\rho}$ for $\rho \ge 1$, with a corner at $\rho = 1$.
 
 ---
 
