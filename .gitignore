@@ -11,7 +11,7 @@
 # Compiled PDFs (rebuilt from the sources); figures are sources and stay tracked
 *.pdf
 !paper/figures/*.pdf
-!paper/main.pdf
+!paper/chvatal-markov-polya.pdf
 
 # Python
 __pycache__/

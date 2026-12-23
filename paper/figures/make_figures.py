@@ -1,4 +1,4 @@
-"""Generate Figure 1 (fig_overview.pdf) for main.tex.
+"""Generate the illustrative overview (fig_overview.pdf).
 
 Usage:
     python make_figures.py [output_dir]

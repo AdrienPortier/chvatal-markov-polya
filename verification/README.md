@@ -1,6 +1,6 @@
 # Computer-assisted steps of the paper
 
-Three steps of the proofs in `paper/main.tex` are finite computations. They are published here as
+Three steps of the proofs in `paper/chvatal-markov-polya.tex` are finite computations. They are published here as
 **certificates**, all in the same format, each with a **generator** (which searches for the
 certificate) and a **checker** (which re-verifies it in exact arithmetic, without redoing the search).
 The primary checkers are in Python and use exact arithmetic for all sign decisions.
