@@ -37,7 +37,7 @@ These figures complement the manuscript. They show computed values and are not u
 
 ![Markov–Pólya profiles and minimizers across reinforcement regimes](assets/markov_polya_overview.png)
 
-> Figure 1 of the manuscript, for $n=30$. Left: $P(X_m\le m)$ in each regime, with circled minimizers. Right: minimizer proportion $m^\star/n$ as a function of $\rho$. The hypergeometric examples have $n\mid N$, so the admissible step is $a=1$.
+> Figure 1 of the manuscript, for $n=30$. Left: $P(X_m\le m)$ in each regime, with circled minimizers. Right: minimizer proportion $m^\star/n$ as a function of $\rho$. For $-1/2\le\rho<0$, the hypergeometric examples have $n\mid N$, so the admissible step is $a=1$. For $\rho<-1/2$, the points are $N=36,40,45,50$ and the bars show the interval $(m_\rho\pm a)/n$ of Corollary 1.3.
 
 ### Hypergeometric case ($c=-1$, $2n\le N$)
 
