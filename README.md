@@ -31,13 +31,39 @@ Write $\rho=nc/N$, let $m_\rho=n(2+\rho)/3$, and set $a=n/\gcd(N,n)$ in the hype
 
 ## Illustrations
 
+These figures complement the manuscript. They show computed values and are not used in the proofs.
+
+### Overview
+
 ![Markov–Pólya profiles and minimizers across reinforcement regimes](assets/markov_polya_overview.png)
 
-The profiles and location band use the examples sampled in the figure. The hypergeometric localization width in Theorem 1.2 is the admissible step $a$.
+> Figure 1 of the manuscript, for $n=30$. Left: $P(X_m\le m)$ in each regime, with circled minimizers. Right: minimizer proportion $m^\star/n$ as a function of $\rho$. The hypergeometric examples have $n\mid N$, so the admissible step is $a=1$.
 
-- [Hypergeometric minimizers](assets/fig_location.png) and [cell sign changes](assets/fig_crossing.png).
-- [Weak-reinforcement minimizers](assets/fig_bb_location.png) and [cell sign changes](assets/fig_bb_crossing.png).
-- [Interpolating family, rounding and minimum probabilities](assets/fig_particularities.png). The curves include numerical illustrations and asymptotic predictions. See Section 8 for the proved statements.
+### Hypergeometric case ($c=-1$, $2n\le N$)
+
+![Exact hypergeometric minimizers and which neighbor of the target wins](assets/fig_location.png)
+
+> (a) Exact minimizers $K^\star/N$ for all $N\le200$ with $\gcd(N,n)\ge2$, colored by $n$. The horizontal bands far from the line $(2-n/N)/3$ come from small values of $\gcd(N,n)$, for which few values of $K$ are admissible. (b) For $n\mid N$, the minimizer is one of the two integers next to $\kappa=m_\rho$: blue for $\lfloor\kappa\rfloor$, orange for $\lceil\kappa\rceil$. The dashed curve is the second-order threshold. For fixed $n/N<1/2$ and large $n$, Theorem 1.4 now proves this rule; for finite $n$ it remains a prediction. The label "Remark 5.2" in the image refers to an earlier version of the manuscript.
+
+![How the cell criterion locates the minimizer, hypergeometric case](assets/fig_crossing.png)
+
+> How to read the proof, for $n=10,100,1000$ and $N=3n$. Top: $P(X_k\le k)$ at the integer means $k$. Each arrow is one step, blue when the probability decreases and orange when it increases. The target $\kappa=5n/9$ is not an integer here, and the minimizer (circle) is an integer next to it. Bottom: each step as one bar, positive exactly when the probability decreases ($J_k>1$, Lemma 3.3). The bars change sign once, and the minimizer lies in the window $(\kappa-1,\kappa+1)$ (yellow).
+
+### Beta-binomial case ($c>0$, $0<\rho<1$)
+
+![Exact beta-binomial minimizers and deviation map](assets/fig_bb_location.png)
+
+> (a) Exact minimizers $m^\star/n$ for $3\le n\le100$, colored by $n$. (b) Deviation $m^\star-m_\rho$ in the $(\rho,n)$ plane. It stays in $(-1,1)$, as stated in Theorem 1.2(ii). In the dark region near $\rho=1$, $m^\star=n-1$ while $m_\rho$ approaches $n$.
+
+![How the cell criterion locates the minimizer, beta-binomial case](assets/fig_bb_crossing.png)
+
+> Same reading for the beta-binomial distribution with $\rho=1/2$ and target $\tilde\kappa=m_\rho=5n/6$.
+
+### Comparison across regimes
+
+![Interpolating family, choice between the two neighbors, and minimum probabilities](assets/fig_particularities.png)
+
+> (a) Interpolating family $Q_k^{(n,\theta)}$ for $n=30,160,1000$. The localization around $\kappa$ is proved for every $n\ge3$ when $\theta\ge1$ (green; Proposition 1.7, labeled "Prop. 1.5" in the image). For $\theta<1$, Theorems 8.6 and 8.9 treat fixed $\theta$ with large $n$ and the limit $\theta\to0^+$, where $k^\star$ is within one unit of $n/e$. The question marked "open" in the image now concerns the remaining values of $n$ and $\theta$ (Open Question 3). (b) Beta-binomial case, $20\le n\le100$: which neighbor of $m_\rho$ is the minimizer, as a function of the fractional part of $m_\rho$. The dashed curve $\frac12+\frac{1+2\rho}{15(1+\rho)}$ is an asymptotic heuristic. (c) Minimum of $P(X_m\le m)$ over $m$ for $n=10,30,100,10000$, with its limits as $n\to\infty$: $1/2$ for $\rho\le1$ and $1-(1+\rho)^{-1/\rho}$ for $\rho\ge1$.
 
 ## Reproduce the checks
 
