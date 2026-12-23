@@ -1,4 +1,4 @@
-# A Proof of the Chvátal Localization Conjecture for the Markov–Pólya Family
+# Chvátal's Problem for the Markov–Pólya Distribution: Hypergeometric and Beta-Binomial Cases
 
 **Adrien Portier**
 

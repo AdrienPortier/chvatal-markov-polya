@@ -12,7 +12,7 @@
 \hypersetup{
   colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black,
   pdfauthor={Adrien Portier},
-  pdftitle={A Proof of the Chvatal Localization Conjecture for the Markov-Polya Family}
+  pdftitle={Chvatal's Problem for the Markov-Polya Distribution: Hypergeometric and Beta-Binomial Cases}
 }
 
 \geometry{margin=2.5cm}
@@ -31,14 +31,14 @@
 \newcommand{\Hyp}{\mathcal{H}}
 \newcommand{\Bin}{\mathrm{Bin}}
 
-\title{A Proof of the Chv\'atal Localization Conjecture\\
-for the Markov--P\'olya Family}
+\title{Chv\'atal's Problem for the Markov--P\'olya Distribution:\\
+Hypergeometric and Beta-Binomial Cases}
 \author{Adrien Portier}
 \date{}
 
 \setlength{\emergencystretch}{2em}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,calc}
+\usetikzlibrary{arrows.meta,calc,backgrounds,fit}
 \begin{document}
 
 \maketitle
@@ -171,43 +171,8 @@ For fixed rational $\theta\ne1$, Theorem~\ref{thm:exact-Q} determines the unique
 
 \begin{figure}[!htbp]
 \centering
-\begin{tikzpicture}[x=.25\linewidth,y=1cm,
- mapbox/.style={draw=black!45,rounded corners=2pt,align=center,inner sep=5pt,font=\small,minimum height=10mm},
- wide/.style={mapbox,text width=.84\linewidth},
- half/.style={mapbox,text width=.39\linewidth},
- third/.style={mapbox,text width=.255\linewidth},
- analytic/.style={draw=blue!50!black,fill=blue!4},
- computed/.style={draw=orange!65!black,fill=orange!9},
- result/.style={draw=teal!55!black,fill=teal!7},
- open/.style={draw=red!50!black,fill=red!4,dashed},
- flow/.style={-{Stealth[length=2mm]},draw=black!60,thin},
- possible/.style={flow,dashed}]
-\node[wide,analytic] (cell) at (0,0) {\textbf{Common representation and cell identity}\\
-$\Delta Q_k=D_k(1-J_k)$ and $\Delta R_k=\widetilde D_k(1-\widetilde J_k)$
-\enspace (Section~\ref{sec:polya})};
-\node[wide,analytic] (uni) at (0,-1.45) {\textbf{Monotonicity of the cell factors}\\
-Unimodality and reduction to adjacent sign tests \enspace (Section~\ref{sec:unimodal})};
-\node[third,analytic] (strong) at (-1.24,-3.15) {\textbf{Strong reinforcement}\\
-Analytic endpoint sign\\ Theorem~\ref{thm:main}(iii)};
-\node[third,computed] (hyp) at (0,-3.15) {\textbf{Without replacement}\\
-Polynomial certificates\\ $3\le n\le200$ and $n\ge201$};
-\node[third,computed] (weak) at (1.24,-3.15) {\textbf{Weak reinforcement}\\
-Exact sign expression\\ and interval certificate};
-\node[third,result] (sres) at (-1.24,-4.85) {Unique minimizer\\ $m^\star=n-1$};
-\node[third,result] (hres) at (0,-4.85) {Two admissible neighbors\\ Theorem~\ref{thm:hyp}};
-\node[third,result] (wres) at (1.24,-4.85) {Two integer neighbors\\ Theorem~\ref{thm:main}(iv)};
-\node[wide,open] (q) at (0,-6.35) {\textbf{Open in general}\\
-Which admissible neighbor wins in the hypergeometric case? \enspace (Section~\ref{sec:open})};
-\draw[flow] (cell)--(uni);
-\draw[flow] (uni.south -| strong.north)--(strong);
-\draw[flow] (uni)--(hyp);
-\draw[flow] (uni.south -| weak.north)--(weak);
-\draw[flow] (strong)--(sres);
-\draw[flow] (hyp)--(hres);
-\draw[flow] (weak)--(wres);
-\draw[possible] (hres)--(q);
-\end{tikzpicture}
-\caption{Proof map. Blue boxes are analytical steps. Amber boxes include exact computer-assisted sign checks. The dashed box is a remaining question. The special cases in Sections~\ref{sec:R-int-all}, \ref{sec:exact-diff} and~\ref{sec:a1} have separate analytical proofs.}
+\resizebox{\textwidth}{!}{\input{figures/proof_structure.tex}}
+\caption{Proof dependencies. Arrows indicate results used in each argument. For hypergeometric rounding, $g=\gcd(N,n)$. The dashed box marks the remaining hypergeometric question. Sections~\ref{sec:exact-diff} and~\ref{sec:a1} also give direct analytical proofs for $N=2n$ and $n\mid N$.}
 \label{fig:proof-dependencies}
 \end{figure}
 
