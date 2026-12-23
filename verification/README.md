@@ -9,7 +9,7 @@ The primary checkers are in Python and use exact arithmetic for all sign decisio
 |---|---|---|---|
 | `small_n` | Appendix A, theorem "Small sample sizes": hypergeometric case, 3 ≤ n ≤ 200, all θ ≥ 1 | a polynomial in η = 1/θ is positive on an η-interval (Bernstein test) | some critical interval is not covered, or the test fails on a piece |
 | `large_n_left`, `large_n_right` | Section 6, proposition "Certificates": hypergeometric case, n ≥ 201, all θ ≥ 1 | one exact coefficient of a polynomial G(u, e, t), u = 201/n | some Bernstein coefficient of G on [0,1]³ is ≤ 0 |
-| `beta_binomial` | Section 8, lemma "Exact interval certificate": beta-binomial case, 0 < ρ < 1, **all** n ≥ 3 | on a box of parameters, the exact interval enclosure of the sign expression has the required strict sign, or the box contains no admissible parameter | some box of the cover is undecided, or the boxes do not cover the domain |
+| `beta_binomial` | Section 7, lemma "Exact interval certificate": beta-binomial case, 0 < ρ < 1, **all** n ≥ 3 | on a box of parameters, the exact interval enclosure of the sign expression has the required strict sign, or the box contains no admissible parameter | some box of the cover is undecided, or the boxes do not cover the domain |
 
 **How a finite computation covers infinitely many n.** For n ≥ 201 the variable is u = 201/n ∈ (0, 1]; the
 limit n → ∞ is u = 0, and the polynomial is checked on the whole closed box. For the beta-binomial case
@@ -22,7 +22,7 @@ arithmetic with outward rounding.
 
 ```sh
 pip install -r requirements.txt          # python-flint, sympy
-python3 verify_all.py                    # check all certificates (about 15 min on 4 cores, mostly for small_n)
+python3 verify_all.py                    # check all certificates (15 to 60 min on 4 cores, mostly for small_n)
 python3 verify_all.py --regenerate       # rebuild them from scratch first (about 1 h more)
 ```
 
@@ -42,6 +42,6 @@ the leaves cover each domain exactly, and re-evaluates every leaf.
 
 - `small_n/`: `poly.py` (the polynomials N, D of Appendix A and the critical η-intervals), `generate.py`, `check.py`.
 - `large_n/`: `derivation/` builds F_L and F_R exactly from the bounds of Section 6, storing all intermediate polynomials and constants as plain-text JSON files (`io_json.py`, no pickle); `generate.py` runs it and exports G; `check.py` computes the Bernstein coefficients.
-- `beta_binomial/`: `sign.py` (exact dyadic interval arithmetic, step 2⁻⁴⁰, and the sign expression of Section 8), `generate.py`, `check.py`.
-- `cross_checks/`: a PARI/GP implementation of the hypergeometric case (`independent_pari_gp/`), a root-isolation check for n ≤ 200 (`small_n_previous/`), and the C++ interval verifier used in Section 8, with two alternative domain splits (`beta_binomial_cpp/`). The Python certificate `beta_binomial` reproduces the C++ run box for box.
-- `cross_checks/interpolating_family/critical_q.py`: symbolic check of the second- and third-order coefficients used in Theorem 11.6, including the two threshold substitutions. Run it with SymPy installed.
+- `beta_binomial/`: `sign.py` (exact dyadic interval arithmetic, step 2⁻⁴⁰, and the sign expression of Section 7), `generate.py`, `check.py`.
+- `cross_checks/`: a PARI/GP implementation of the hypergeometric case (`independent_pari_gp/`), a root-isolation check for n ≤ 200 (`small_n_previous/`), and the C++ interval verifier used in Section 7, with two alternative domain splits (`beta_binomial_cpp/`). The Python certificate `beta_binomial` reproduces the C++ run box for box.
+- `cross_checks/interpolating_family/critical_q.py`: symbolic check of the second- and third-order coefficients used in Theorem 8.9, including the two threshold substitutions. Run it with SymPy installed.

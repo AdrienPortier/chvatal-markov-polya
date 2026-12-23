@@ -4,7 +4,7 @@ Runs the checker of each certificate on the files of certificates/ and
 writes one result per certificate in results/.  A certificate is VALID when
 its checker found no error; any FAILED line means that the corresponding
 step of the proof is not established by the published data.
-Usage: python3 verify_all.py          (about 15 minutes on 4 cores)
+Usage: python3 verify_all.py          (15 to 60 minutes on 4 cores)
        python3 verify_all.py --regenerate   (rebuild the certificates first)"""
 import json, os, subprocess, sys, time
 
@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STEPS = [  # (folder, certificates checked, statement of the paper)
     ("small_n", ["small_n"], "Appendix A: hypergeometric case, 3 <= n <= 200"),
     ("large_n", ["large_n_left", "large_n_right"], "Section 6: hypergeometric case, n >= 201"),
-    ("beta_binomial", ["beta_binomial"], "Section 8: beta-binomial case, 0 < rho < 1, all n >= 3"),
+    ("beta_binomial", ["beta_binomial"], "Section 7: beta-binomial case, 0 < rho < 1, all n >= 3"),
 ]
 
 

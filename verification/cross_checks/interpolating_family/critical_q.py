@@ -1,4 +1,4 @@
-"""Reproduce the crossing coefficients in Theorem 11.6."""
+"""Reproduce the crossing coefficients in Theorem 8.9."""
 
 import sympy as sp
 from sympy.functions.combinatorial.numbers import stirling
