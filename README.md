@@ -3,10 +3,11 @@
 **Adrien Portier**
 
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/chvatal-markov-polya.pdf)
+[![alphaXiv](https://img.shields.io/badge/alphaXiv-10.83249%2Fjv5s--6s42-9a2036.svg)](https://www.alphaxiv.org/abs/2612.chvatal-markov-polya-distribution)
 [![Certificate archive](https://zenodo.org/badge/DOI/10.5281/zenodo.25458191.svg)](https://doi.org/10.5281/zenodo.25458191)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-The [current manuscript](paper/chvatal-markov-polya.pdf) studies which admissible integer mean $m$ minimizes $P(X_m\le m)$ in the Markov–Pólya family. This repository contains the [LaTeX source](paper/chvatal-markov-polya.tex), exact certificates, generators and checkers.
+The [manuscript](paper/chvatal-markov-polya.pdf) studies which admissible integer mean $m$ minimizes $P(X_m\le m)$ in the Markov–Pólya family. The preprint is available on [alphaXiv](https://www.alphaxiv.org/abs/2612.chvatal-markov-polya-distribution) (DOI [10.83249/jv5s-6s42](https://doi.org/10.83249/jv5s-6s42)). This repository contains the [LaTeX source](paper/chvatal-markov-polya.tex), exact certificates, generators and checkers.
 
 ## Localization
 
@@ -79,11 +80,24 @@ python -m pip install -r requirements.txt
 python verify_all.py
 ```
 
-See the [verification guide](verification/README.md) for regeneration and cross-checks. The [Zenodo archive](https://doi.org/10.5281/zenodo.25458191) preserves the earlier code and certificates.
+See the [verification guide](verification/README.md) for regeneration and cross-checks. The [Zenodo archive](https://doi.org/10.5281/zenodo.25458191) stores the released versions of this repository, including the code and certificates.
 
 ## Build the manuscript
 
 ```sh
 cd paper
 latexmk -pdf chvatal-markov-polya.tex
+```
+
+## Citation
+
+```bibtex
+@misc{portier2026chvatal,
+  title     = {Chv{\'a}tal's Problem for the Markov--P{\'o}lya Distribution: Hypergeometric and Beta-Binomial Cases},
+  author    = {Portier, Adrien},
+  year      = {2026},
+  publisher = {alphaXiv},
+  doi       = {10.83249/jv5s-6s42},
+  url       = {https://www.alphaxiv.org/abs/2612.chvatal-markov-polya-distribution}
+}
 ```
