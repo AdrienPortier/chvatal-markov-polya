@@ -47,7 +47,7 @@ These figures complement the manuscript. They show computed values and are not u
 
 ![How the cell criterion locates the minimizer, hypergeometric case](assets/fig_crossing.png)
 
-> How to read the proof, for $n=10,100,1000$ and $N=3n$. Top: $P(X_k\le k)$ at the integer means $k$. Each arrow is one step, blue when the probability decreases and orange when it increases. The target $\kappa=5n/9$ is not an integer here, and the minimizer (circle) is an integer next to it. Bottom: each step as one bar, positive exactly when the probability decreases ($J_k>1$, Lemma 3.3). The bars change sign once, and the minimizer lies in the window $(\kappa-1,\kappa+1)$ (yellow).
+> How to read the proof, for $n=10,110,900$ and $N=3n$. Top: $P(X_k\le k)$ at the integer means $k$. Each arrow is one step, blue when the probability decreases and orange when it increases. The minimizer (circle) can lie to the right of the target $\kappa=5n/9$, to its left, or on it when $\kappa$ is an integer. Bottom: each step as one bar, positive exactly when the probability decreases ($J_k>1$, Lemma 3.3). The bars change sign once, and the minimizer lies in the window $(\kappa-1,\kappa+1)$ (yellow).
 
 ### Beta-binomial case ($c>0$, $0<\rho<1$)
 
@@ -57,7 +57,7 @@ These figures complement the manuscript. They show computed values and are not u
 
 ![How the cell criterion locates the minimizer, beta-binomial case](assets/fig_bb_crossing.png)
 
-> Same reading for the beta-binomial distribution with $\rho=1/2$ and target $\tilde\kappa=m_\rho=5n/6$.
+> Same reading for the beta-binomial distribution with $\rho=1/2$ and target $\tilde\kappa=m_\rho=5n/6$. Both figures are produced by [make_crossing_figures.py](assets/make_crossing_figures.py).
 
 ### Comparison across regimes
 
